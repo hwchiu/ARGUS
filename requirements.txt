@@ -5,3 +5,5 @@ httpx==0.28.1
 fastapi==0.141.1
 uvicorn==0.52.1
 socksio==1.0.0
+
+pyahocorasick==2.2.0

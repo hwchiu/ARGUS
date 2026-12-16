@@ -91,3 +91,25 @@ The first service error suspends remote calls for that run. Report evidence
 records the resolution provider or fallback status in `alias_resolution`.
 The HTTP contract is ready for an adapter to the existing Graph RAG service.
 Live service compatibility requires verification when an endpoint is supplied.
+
+## F07 screening configuration and F08 matcher
+
+Edit `domains/semiconductor/filter_rules.json` to maintain supplementary
+company aliases, technology and context terms, policy phrases, theme stems and
+category exclusions. Maintain positive and negative alias context in
+`domains/semiconductor/glossary.json`. The filtering configuration is
+validated and compiled on process startup. Company Master and the domain
+taxonomy still supply their existing terms. Theme entries contribute
+candidates for review. An empty theme list disables that signal.
+
+GDELT screening defaults to Aho–Corasick with the existing boundary and
+leftmost-longest matching behavior. Set `ARGUS_MATCHER=regex` for the
+comparison implementation. To replay both engines and compare decision hashes
+and median archive scan time, run `python benchmark_filtering.py path/to/*.zip`.
+The measured scan includes ZIP decode and filtering. It excludes downloading
+and later daily-agent steps. Filter changes apply to subsequent runs.
+
+F10 covers indirect impact discovery. Its inputs include a verified mapping
+from places and infrastructure to facilities and operators, plus event
+patterns such as earthquakes and power outages. F07 and F08 prepare filtering
+and evidence handling for that work.

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "company_aliases": [
+    "英伟达",
+    "英特尔"
+  ],
+  "excluded_company_categories": [
+    "Cloud",
+    "EndMarkets",
+    "Government",
+    "Infrastructure"
+  ],
+  "technology_terms": [
+    "semiconductor",
+    "semiconductors",
+    "chipmaker",
+    "chipmakers",
+    "chipmaking",
+    "microchip",
+    "microchips",
+    "DRAM",
+    "NAND",
+    "HBM",
+    "EUV",
+    "GPU",
+    "GPUs",
+    "AI chip",
+    "AI chips",
+    "chip fab",
+    "silicon wafer",
+    "memory prices",
+    "半導體",
+    "半导体",
+    "半導体",
+    "晶片",
+    "芯片",
+    "晶圓",
+    "晶圆",
+    "반도체",
+    "메모리칩",
+    "chip bán dẫn",
+    "chip nhớ",
+    "chip facilities",
+    "晶圓代工"
+  ],
+  "knowledge_types": [
+    "technology",
+    "product",
+    "policy"
+  ],
+  "ambiguous_terms": [
+    "chips",
+    "chip",
+    "foundry",
+    "wafer",
+    "wafers",
+    "Intel"
+  ],
+  "business_terms": [
+    "data center",
+    "資料中心",
+    "fab",
+    "facilities",
+    "shipments",
+    "出貨",
+    "工廠",
+    "伺服器",
+    "账期",
+    "2nm",
+    "奈米",
+    "製程",
+    "供应链",
+    "供應鏈",
+    "fab expansion",
+    "wafer capacity"
+  ],
+  "excluded_event_categories": [
+    "地緣政治",
+    "法律"
+  ],
+  "policy_terms": [
+    "export controls",
+    "export control",
+    "輸出規制",
+    "出口管制",
+    "수출 규제",
+    "CHIPS Act"
+  ],
+  "theme_terms": [
+    "SEMICONDUCTOR",
+    "MICROCHIP"
+  ]
+}

@@ -7,120 +7,51 @@ from glossary import sense
 from taxonomy import knowledge, subtypes
 
 
-def compile_terms(terms):
-    # Unicode alphabetic boundaries prevent "dram" matching Romanian "dramă".
-    # Allow Latin brands adjacent to CJK text.
-    boundary = r"[a-z0-9\u00c0-\u024f]"
-    return re.compile(
-        "|".join(
-            (
-                f"(?<!{boundary}){re.escape(term)}(?!{boundary})"
-                if term.isascii()
-                else re.escape(term)
-            )
-            for term in sorted(set(terms), key=lambda s: (-len(s), s))
-            if term
-        ),
-        re.I,
-    )
+from filtering import compile_terms, load_rules
 
-
-def hits(rule, text):
-    return sorted(set(rule.findall(text)))
-
-
+config = load_rules()
 companies = compile_terms(
-    ["英伟达", "英特尔"]
+    config["company_aliases"]
     + [
         alias
         for category, names in groups.items()
-        if category not in {"Cloud", "EndMarkets", "Government", "Infrastructure"}
+        if category not in config["excluded_company_categories"]
         for name in names
         for alias in name.split("/")
     ]
 )
 technologies = compile_terms(
-    [
-        "semiconductor",
-        "semiconductors",
-        "chipmaker",
-        "chipmakers",
-        "chipmaking",
-        "microchip",
-        "microchips",
-        "DRAM",
-        "NAND",
-        "HBM",
-        "EUV",
-        "GPU",
-        "GPUs",
-        "AI chip",
-        "AI chips",
-        "chip fab",
-        "silicon wafer",
-        "memory prices",
-        "半導體",
-        "半导体",
-        "半導体",
-        "晶片",
-        "芯片",
-        "晶圓",
-        "晶圆",
-        "반도체",
-        "메모리칩",
-        "chip bán dẫn",
-        "chip nhớ",
-        "chip facilities",
-        "晶圓代工",
-        *[
-            term
-            for row in knowledge["records"]
-            if row["type"] in {"technology", "product", "policy"}
-            for term in [
-                row["name"],
-                *(t for terms in row["aliases"].values() for t in terms),
-            ]
-        ],
-    ]
-)
-ambiguous = compile_terms(["chips", "chip", "foundry", "wafer", "wafers", "Intel"])
-business = compile_terms(
-    [
-        t
-        for row in subtypes
-        if row["category"] not in {"地緣政治", "法律"}
-        for t in row["terms"].split("|")
-    ]
+    config["technology_terms"]
     + [
-        "data center",
-        "資料中心",
-        "fab",
-        "facilities",
-        "shipments",
-        "出貨",
-        "工廠",
-        "伺服器",
-        "账期",
-        "2nm",
-        "奈米",
-        "製程",
-        "供应链",
-        "供應鏈",
-        "fab expansion",
-        "wafer capacity",
+        term
+        for row in knowledge["records"]
+        if row["type"] in config["knowledge_types"]
+        for term in [
+            row["name"],
+            *(alias for terms in row["aliases"].values() for alias in terms),
+        ]
     ]
 )
-policy = compile_terms(
-    [
-        "export controls",
-        "export control",
-        "輸出規制",
-        "出口管制",
-        "수출 규제",
-        "CHIPS Act",
+ambiguous = compile_terms(config["ambiguous_terms"])
+business = compile_terms(
+    config["business_terms"]
+    + [
+        term
+        for row in subtypes
+        if row["category"] not in config["excluded_event_categories"]
+        for term in row["terms"].split("|")
     ]
 )
-sector_theme = re.compile(r"SEMICONDUCTOR|MICROCHIP", re.I)
+policy = compile_terms(config["policy_terms"])
+sector_theme = (
+    re.compile("|".join(map(re.escape, config["theme_terms"])), re.I)
+    if config["theme_terms"]
+    else re.compile(r"(?!)")
+)
+
+
+def hits(rule, text):
+    return sorted(set(rule.findall(text)))
 
 
 def route(title, organizations, themes):

@@ -334,3 +334,34 @@ class AliasIntegrationTests(unittest.TestCase):
                 )
         with patch.dict(os.environ, ARGUS_ALIAS_SERVICE_URL=""):
             self.assertEqual(resolution(title, None), ([], "local_fallback_disabled"))
+
+
+class FilteringRulesTests(unittest.TestCase):
+    def test_engines_match_overlaps_and_boundaries(self):
+        from filtering import compile_terms
+
+        terms = ["chip", "AI chip", "DRAM", "NVIDIA", "台積電", "英偉達"]
+        aho = compile_terms(terms, "aho")
+        regex = compile_terms(terms, "regex")
+        for title in [
+            "AI chip chipmaker chip",
+            "dramă DRAM",
+            "NVIDIA與台積電",
+            "英偉達 ai chİp",
+            "no hit",
+        ]:
+            self.assertEqual(aho.findall(title), regex.findall(title))
+        self.assertEqual(compile_terms([]).findall("chip"), [])
+
+    def test_reject_blank_terms(self):
+        from filtering import load_rules
+
+        with tempfile.TemporaryDirectory() as tmp:
+            from pathlib import Path
+
+            rules = load_rules()
+            rules["technology_terms"] = [""]
+            path = Path(tmp) / "rules.json"
+            path.write_text(json.dumps(rules))
+            with self.assertRaisesRegex(ValueError, "technology_terms"):
+                load_rules(path)
