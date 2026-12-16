@@ -1,6 +1,8 @@
 """GDELT 2.1 GKG and translated GKG quarter-hour partitions."""
 
-import html
+import html, os, random
+from discovery import mentions
+import semantic
 import re
 import zipfile
 import zlib
@@ -26,7 +28,13 @@ def tasks(start, end):
             yield ("source", BASE + stamp + suffix, RAW)
 
 
-def parse(stream, url):
+def parse(stream, url, metrics=None):
+    pool = []
+    misses = 0
+    budget = (
+        int(os.getenv("ARGUS_GKG_SAMPLE", "96")) if os.getenv("ARGUS_MODEL_DIR") else 0
+    )
+    rng = random.Random(url)
     name = url.rsplit("/", 1)[1]
     stamp = name[:14]
     ts = int(datetime.strptime(stamp, "%Y%m%d%H%M%S").replace(tzinfo=UTC).timestamp())
@@ -63,40 +71,58 @@ def parse(stream, url):
                 if not decision:
                     # V2.1 ALLNAMES contains name,offset pairs. Never promote these to direct.
                     names = fields[23].decode(errors="replace")
-                    if not names or not (
-                        companies.findall(names) and technologies.findall(names)
+                    if (
+                        names
+                        and companies.findall(names)
+                        and technologies.findall(names)
                     ):
+                        decision = route(headline, names, "", locations)
+                        if decision and decision["tier"] != "noise":
+                            decision.update(
+                                tier="review",
+                                reason="GKG AllNames 補充線索，需核對原文",
+                            )
+                            decision["all_names"] = decision["organization_terms"]
+                            decision["organization_terms"] = []
+                if not decision:
+                    misses += 1
+                    slot = len(pool) if len(pool) < budget else rng.randrange(misses)
+                    if slot >= budget:
                         continue
-                    decision = route(headline, names, "", locations)
-                    if not decision or decision["tier"] == "noise":
-                        continue
-                    decision.update(
-                        tier="review", reason="GKG AllNames 補充線索，需核對原文"
-                    )
-                    decision["all_names"] = decision["organization_terms"]
-                    decision["organization_terms"] = []
                 lang = LANG.search(fields[25].decode(errors="replace"))
-                rows.append(
-                    dict(
-                        title=headline,
-                        relevance=decision,
-                        url=link,
-                        publisher=fields[3].decode(errors="replace")
-                        or urlsplit(link).hostname,
-                        summary="",
-                        provider="GDELT",
-                        time_basis="gdelt_seen",
-                        ts=ts,
-                        source_language=lang[1] if lang else "und",
-                        gkg_id=fields[0].decode(),
-                        archive=url,
-                        organizations=orgs.split(";")[:20],
-                        themes=fields[7].decode(errors="replace").split(";")[:20],
-                    )
+                row = dict(
+                    mentioned_countries=mentions(locations),
+                    title=headline,
+                    relevance=decision,
+                    url=link,
+                    publisher=fields[3].decode(errors="replace")
+                    or urlsplit(link).hostname,
+                    summary="",
+                    provider="GDELT",
+                    time_basis="gdelt_seen",
+                    ts=ts,
+                    source_language=lang[1] if lang else "und",
+                    gkg_id=fields[0].decode(),
+                    archive=url,
+                    organizations=orgs.split(";")[:20],
+                    themes=fields[7].decode(errors="replace").split(";")[:20],
                 )
+                if decision:
+                    rows.append(row)
+                elif slot == len(pool):
+                    pool.append(row)
+                else:
+                    pool[slot] = row
+    stats = semantic.score(pool)
+    if metrics is not None:
+        metrics.update(semantic=dict(stats, eligible=misses))
+    rows.extend(a for a in pool if a.get("relevance"))
     if not total:
         raise ValueError("empty GKG archive")
-    return rows, ([f"{skipped} unusable records"] if skipped else []), total
+    issues = [f"{skipped} unusable records"] if skipped else []
+    if stats["status"] == "unavailable":
+        issues.append("embedding unavailable")
+    return rows, issues, total
 
 
 def collect(url):
@@ -109,12 +135,13 @@ def collect(url):
                         stream.write(chunk)
                         if stream.tell() > 64 * 1024**2:
                             raise ValueError("archive too large")
-                rows, issues, total = parse(stream, url)
+                metrics = {}
+                rows, issues, total = parse(stream, url, metrics)
                 return (
                     rows,
                     issues,
                     attempt,
-                    dict(scanned=total, bytes=stream.seek(0, 2)),
+                    dict(scanned=total, bytes=stream.seek(0, 2), **metrics),
                 )
         except httpx.HTTPStatusError as exc:
             error = "HTTP " + str(exc.response.status_code)

@@ -6,24 +6,19 @@ from domain import groups
 from trafilatura import extract
 
 DAY = 86400
-feeds = {
-    "TechNews": "https://technews.tw/category/semiconductor/feed/",
-    "NVIDIA Blog": "https://feeds.feedburner.com/nvidiablog",
-    "Semiconductor Digest": "https://www.semiconductor-digest.com/feed/",
-}
+from discovery import by_url, registry
+
+feeds = {row["name"]: url for url, row in by_url.items()}
 
 
 def plan_domains():
     yield from searches()
-    yield ("broad", "semiconductor", "en"), "跨領域"
-    yield ("broad", "半導體", "zh"), "跨領域"
-    yield ("broad", "半導体", "ja"), "跨領域"
-    yield ("broad", "반도체", "ko"), "跨領域"
-    yield ("broad", "semiconductor export controls", "en"), "Government"
-    for url in feeds.values():
-        yield ("source", url, ""), (
-            "Fabless" if url == feeds["NVIDIA Blog"] else "跨領域"
-        )
+    for topic in registry["topics"]:
+        for lang, term in topic["terms"].items():
+            if lang in registry["base_markets"]:
+                yield ("broad", term, lang), topic["domain"]
+    for url, spec in by_url.items():
+        yield ("source", url, ""), spec["domain"]
     for category, names in groups.items():
         for i in range(0, len(names), 4):
             batch = names[i : i + 4]
@@ -60,7 +55,7 @@ def read(url):
         return bytes(data)
 
 
-def parse(data):
+def parse(data, issues=None):
     f = feedparser.parse(data)
     if not f.version or f.bozo:
         raise ValueError("invalid feed")
@@ -70,15 +65,20 @@ def parse(data):
         url = e.get("link", "")
         if (
             not stamp
+            or not urlsplit(url).hostname
             or urlsplit(url).scheme not in ("http", "https")
             or not e.get("title")
         ):
-            raise ValueError("invalid item")
+            if issues is None:
+                raise ValueError("invalid item")
+            issues.add("invalid item")
+            continue
         rows.append(
             dict(
                 title=e.title,
                 url=url,
                 ts=calendar.timegm(stamp),
+                publisher_url=e.get("source", {}).get("href"),
                 publisher=e.get("source", {}).get("title")
                 or f.feed.get("title")
                 or urlsplit(url).hostname,
@@ -96,7 +96,7 @@ def parse(data):
 
 def search(q, lang, lo, hi):
     lang, _, market = lang.partition("-")
-    region = market or {"zh": "TW", "en": "US", "ja": "JP", "ko": "KR"}[lang]
+    region = market or registry["base_markets"][lang]
     code = "zh-TW" if lang == "zh" else (lang + "-" + market if market else lang)
     date = lambda t: datetime.fromtimestamp(t, UTC).date().isoformat()
     return "https://news.google.com/rss/search?" + urlencode(
@@ -120,14 +120,38 @@ def collect(task, start, end, fetch=read):
         url = q if channel == "source" else search(q, lang, lo, hi)
         calls += 1
         try:
-            batch = parse(fetch(url))
+            for retry in range(3):
+                try:
+                    batch = parse(fetch(url), issues)
+                    break
+                except (httpx.TransportError, httpx.HTTPStatusError) as err:
+                    if (
+                        retry == 2
+                        or calls >= 9
+                        or (
+                            isinstance(err, httpx.HTTPStatusError)
+                            and err.response.status_code not in (408, 429)
+                            and err.response.status_code < 500
+                        )
+                    ):
+                        raise
+                    import time
+
+                    time.sleep(0.25 * 2**retry)
+                    calls += 1
         except Exception as exc:
-            issues.add(type(exc).__name__)
+            issues.add(
+                "HTTP " + str(exc.response.status_code)
+                if isinstance(exc, httpx.HTTPStatusError)
+                else type(exc).__name__
+            )
             continue
         for row in batch:
             if lo <= row["ts"] < hi:
                 if channel != "source":
-                    row["edition"] = lang
+                    row.update(edition=lang, provider="Google News RSS")
+                else:
+                    row.update(feed_url=q, provider="RSS")
                 rows[row["url"], row["title"], row["summary"]] = row
         if channel == "source":
             if not batch or min(x["ts"] for x in batch) > lo:

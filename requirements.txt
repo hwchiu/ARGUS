@@ -12,3 +12,8 @@ opencc-python-reimplemented==0.1.7
 pycountry==26.2.16
 Babel==2.17.0
 langdetect==1.0.9
+geonamescache==3.0.0
+onnxruntime==1.23.2
+tokenizers==0.22.1
+ctranslate2==4.6.2
+sentencepiece==0.2.1

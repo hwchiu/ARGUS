@@ -1,5 +1,14 @@
 {
   "version": "0.2.0",
+  "retrieval_queries": {
+    "sector.fab": "Semiconductor manufacturing, wafer foundries and new chip factories",
+    "sector.memory": "DRAM and NAND flash memory chip prices, demand and production",
+    "sector.equipment": "Lithography and semiconductor manufacturing equipment orders",
+    "sector.materials": "Silicon wafers and specialty chemicals for semiconductor fabrication",
+    "sector.packaging": "Advanced semiconductor packaging, assembly and chip testing",
+    "sector.design": "Chip design software, electronic design automation and processor IP",
+    "sector.policy": "Export restrictions on advanced chips and chipmaking tools"
+},
   "records": [
     {
       "id": "tech.euv",

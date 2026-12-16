@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "feeds": [
+    {
+      "name": "TechNews",
+      "url": "https://technews.tw/category/semiconductor/feed/",
+      "domain": "跨領域",
+      "publisher_country": "TW",
+      "evidence": "https://technews.tw/contact/"
+    },
+    {
+      "name": "NVIDIA Blog",
+      "url": "https://feeds.feedburner.com/nvidiablog",
+      "domain": "Fabless"
+    },
+    {
+      "name": "Semiconductor Digest",
+      "url": "https://www.semiconductor-digest.com/feed/",
+      "domain": "跨領域"
+    }
+  ],
+  "publishers": {
+    "technews.tw": {
+      "country": "TW",
+      "evidence": "https://technews.tw/contact/"
+    },
+    "www.diesachsen.de": {
+      "country": "DE",
+      "evidence": "https://www.diesachsen.de/allgemein/impressum"
+    },
+    "www.ad-hoc-news.de": {
+      "country": "DE",
+      "evidence": "https://www.ad-hoc-news.de/impressum"
+    }
+  },
+  "companies": {
+    "ASML": {
+      "country": "NL",
+      "evidence": "https://www.asml.com/en/company/about-asml/locations"
+    },
+    "NVIDIA": {
+      "country": "US",
+      "evidence": "https://www.nvidia.com/en-us/contact/"
+    }
+  },
+  "editions": [
+    "ja-JP",
+    "ko-KR",
+    "de-DE",
+    "fr-FR",
+    "en-GB",
+    "en-IN",
+    "en-SG",
+    "en-AU",
+    "nl-NL",
+    "it-IT"
+  ],
+  "topics": [
+    {
+      "domain": "跨領域",
+      "terms": {
+        "en": "semiconductor",
+        "zh": "半導體",
+        "ja": "半導体",
+        "ko": "반도체",
+        "de": "Halbleiter",
+        "nl": "halfgeleider",
+        "it": "semiconduttori",
+        "fr": "semi-conducteurs"
+      }
+    },
+    {
+      "domain": "Government",
+      "terms": {
+        "en": "semiconductor export controls"
+      }
+    }
+  ],
+  "base_markets": {
+    "zh": "TW",
+    "en": "US",
+    "ja": "JP",
+    "ko": "KR"
+  }
+}

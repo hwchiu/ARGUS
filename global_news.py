@@ -4,22 +4,30 @@ from collections import Counter
 import os
 from babel import Locale
 from domain import groups
+from discovery import registry
 
 
 def expansion(history, day):
     # Rotate ties and spend the finite query budget on underserved sectors and companies.
     editions = sorted(
-        set(
-            os.getenv(
-                "ARGUS_EDITIONS",
-                "ja-JP,ko-KR,de-DE,fr-FR,en-GB,en-IN,en-SG,en-AU,nl-NL,it-IT",
-            ).split(",")
-        )
+        set(os.getenv("ARGUS_EDITIONS", ",".join(registry["editions"])).split(","))
     )
     for edition in editions:
         loc = Locale.parse(edition, sep="-")
         if not loc.territory or str(loc).replace("_", "-") != edition:
             raise ValueError("Invalid edition " + edition)
+    budget = max(0, int(os.getenv("ARGUS_MARKET_BUDGET", "24")))
+    # Reserve one topical probe per edition before allocating company searches.
+    for offset in range(min(budget, len(editions))):
+        edition = editions[(day + offset) % len(editions)]
+        lang = edition.split("-")[0]
+        topics = [x for x in registry["topics"] if lang in x["terms"]]
+        if not topics:
+            topics = registry["topics"]
+            lang = "en"
+        topic = topics[day % len(topics)]
+        yield ("broad", topic["terms"][lang], edition), topic["domain"]
+        budget -= 1
     counts = Counter(name for e in history for name in e["entities"])
 
     def rotate(seq):
@@ -39,9 +47,7 @@ def expansion(history, day):
         for names in q[i : i + 1]
     ]
     for i, (_, sector, names) in enumerate(
-        sorted(batches, key=lambda x: x[0])[
-            : int(os.getenv("ARGUS_MARKET_BUDGET", "24"))
-        ]
+        sorted(batches, key=lambda x: x[0])[:budget]
     ):
         yield (
             "entity",
@@ -70,7 +76,11 @@ def metrics(events, ledger):
             }
             for edition in sorted({t["lang"] for t in ledger if "-" in t["lang"]})
             for tasks in [
-                [t for t in ledger if t["lang"] == edition and t["channel"] == "entity"]
+                [
+                    t
+                    for t in ledger
+                    if t["lang"] == edition and t["channel"] in ("entity", "broad")
+                ]
             ]
         },
     )

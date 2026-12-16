@@ -8,6 +8,12 @@ services:
       - ARGUS_TRANSLATE_TOKEN
       - ARGUS_EDITIONS
       - ARGUS_MARKET_BUDGET
+      - ARGUS_MODEL_DIR
+      - ARGUS_MT_DIR
+      - ARGUS_MT_REPAIR_LIMIT
+      - ARGUS_GKG_SAMPLE
+      - ARGUS_SIMILARITY
+      - ARGUS_SOURCES
       - OPENBLAS_NUM_THREADS=1
     volumes: [data:/data]
   web:

@@ -383,12 +383,18 @@
       const review = rev.status === "advisory" ? "<p>AI 覆核建議 · " + esc(rev.decision) +
         " · " + esc(rev.quote) + "</p>" : rev.status ?
         "<p>" + (rev.status === "service_error" ? "覆核服務暫不可用" : "待人工覆核") + "</p>" : "";
-      return concepts + exposures + review;
+      const geo = a.country_evidence ? '<p>媒體登記地 · <a target="_blank" rel="noopener noreferrer" href="'+esc(a.country_evidence)+'">'+esc(a.source_country)+'</a></p>' : "";
+      const places = a.mentioned_countries?.length ? "<p>文中提及地點 · "+esc(a.mentioned_countries.join(" / "))+"</p>" : "";
+      const trace = a.embedding ? "<p>向量比對 · "+esc(a.embedding.topic)+" · "+esc(String(a.embedding.cosine))+" · "+(a.embedding.matched?"達覆核門檻":"低於門檻")+"</p>" : "";
+      const gate=a.translation?.provider ? "<p>英譯 · "+esc(a.translation.provider)+" · "+(a.translation_gate==="accepted"?"自動檢查通過":"待補譯")+"</p>":"";
+      return geo + places + trace + gate + concepts + exposures + review;
     }
     function globalSummary(g) {
       const detail=(obj)=>Object.entries(obj).map(([k,v])=>esc(k)+" "+v).join("　");
+      const geo=r.geography;
+      const extra=geo ? "<p>媒體所在地（篇） · "+detail(geo.publisher_countries)+"</p><p>公司所在地（家） · "+detail(geo.company_countries)+"</p><p>GDELT 文中提及國家（篇） · "+(detail(geo.mentioned_countries)||"無資料")+"</p><p>候選向量比對 · "+esc(r.semantic.status)+" · 命中 "+r.semantic.matches+" / "+r.semantic.evaluated+"</p>" : "";
       return "<details style='margin:12px 0'><summary>全球探索 · "+g.publishers+" 個來源名稱 · "+Object.keys(g.languages).length+" 種語言標記 · 英譯 "+g.translated+" / 待譯 "+g.pending+"</summary>"+
-      "<p>原文語言（"+g.articles+" 筆） · "+detail(g.languages)+"</p><p>各領域辨識到的公司或機構數 · "+detail(g.companies)+"</p><p>新增市場（完成 / 查詢 · 本批候選筆數） · "+(Object.entries(g.editions).map(([k,v])=>esc(k)+" "+v.complete+"/"+v.queries+" · "+v.rows).join("　")||"本批未執行")+"。查詢市場與原文語言均不代表媒體國籍。</p></details>";
+      "<p>原文語言（"+g.articles+" 筆） · "+detail(g.languages)+"</p><p>各領域辨識到的公司或機構數 · "+detail(g.companies)+"</p><p>新增市場（完成 / 查詢 · 本批候選筆數） · "+(Object.entries(g.editions).map(([k,v])=>esc(k)+" "+v.complete+"/"+v.queries+" · "+v.rows).join("　")||"本批未執行")+"。查詢市場與原文語言均不代表媒體國籍。</p>"+extra+"</details>";
     }
     function renderArticle(a) {
       const t = a.translation || {};

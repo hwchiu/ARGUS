@@ -126,6 +126,22 @@ def translate(text, source):
     return result
 
 
+def valid_translation(original, result):
+    if not result or result.strip() == original.strip() or detect(result) != "en":
+        return False
+    from domain import classify
+
+    if re.search(r"[⁇�]|\b(.{3,28}?)\s+\1\s+\1\b", result, re.I):
+        return False
+    if set(classify(original)[0]) - set(classify(result)[0]):
+        return False
+
+    def numbers(t):
+        return sorted(re.findall(r"\d+", unicodedata.normalize("NFKC", t)))
+
+    return numbers(original) == numbers(result)
+
+
 def enrich(db, events, translator=translate):
     """Store successful results by source language and exact text across batches."""
     db.execute(
@@ -145,12 +161,14 @@ def enrich(db, events, translator=translate):
             article["translation"] = {"language": "en", "status": "unavailable"}
             for field in ("title", "summary"):
                 text = article.get(field)
+                if field == "title":
+                    text = text.removesuffix(" - " + article["publisher"])
                 if not text:
                     continue
                 key = hashlib.sha256(json.dumps([source, text]).encode()).hexdigest()
-                if key not in cache or detect(cache[key]) != "en":
+                if key not in cache or not valid_translation(text, cache[key]):
                     jobs[key] = (text, source)
-                pending.append((article, field, key))
+                pending.append((article, field, key, text))
 
     deadline = time.monotonic() + 240
 
@@ -159,6 +177,25 @@ def enrich(db, events, translator=translate):
             return {}
         marker = "[ARGUS-" + uuid.uuid4().hex[:10] + "]"
         keys, texts = zip(*[(key, text) for key, (text, _) in batch])
+        if translator is translate and os.getenv("ARGUS_MT_DIR"):
+            from local_mt import translate_many
+
+            try:
+                results = translate_many(texts, batch[0][1][1])
+                return {
+                    k: r
+                    for k, t, r in zip(keys, texts, results)
+                    if valid_translation(t, r)
+                }
+            except (
+                RuntimeError,
+                ValueError,
+                OSError,
+                ImportError,
+                KeyError,
+                TypeError,
+            ):
+                return {}
         try:
             result = translator(("\n\n" + marker + "\n\n").join(texts), batch[0][1][1])
         except (
@@ -179,7 +216,7 @@ def enrich(db, events, translator=translate):
         return {
             key: part.strip()
             for key, part, text in zip(keys, parts, texts)
-            if part.strip() and part.strip() != text and detect(part) == "en"
+            if valid_translation(text, part.strip())
         }
 
     batches = []
@@ -200,14 +237,85 @@ def enrich(db, events, translator=translate):
     with ThreadPoolExecutor(max_workers=12) as pool:
         for results in pool.map(attempt, batches):
             successful.update(results)
+    from semantic import aligned
+
+    cache.update(successful)
+    pairs = {
+        k: (text, cache[k])
+        for a, field, k, text in pending
+        if field == "title" and k in cache and valid_translation(text, cache[k])
+    }
+    scores = aligned(pairs)
+    # Bound paid escalation and stop at the first backend failure.
+    repairs = {}
+    if (
+        translator is translate
+        and os.getenv("ARGUS_MT_DIR")
+        and os.getenv("ARGUS_TRANSLATE_URL")
+    ):
+        budget = max(0, int(os.getenv("ARGUS_MT_REPAIR_LIMIT", "12")))
+        for article, field, k, text in pending:
+            if (
+                field != "title"
+                or (k in pairs and scores.get(k, 1) >= 0.65)
+                or k in repairs
+            ):
+                continue
+            if not budget or time.monotonic() >= deadline:
+                break
+            budget -= 1
+            try:
+                candidate = model_translate(text)
+            except (
+                httpx.HTTPError,
+                AttributeError,
+                ValueError,
+                KeyError,
+                TypeError,
+                IndexError,
+            ):
+                break
+            if valid_translation(text, candidate):
+                repairs[k] = (text, candidate)
+                cache[k] = successful[k] = candidate
+        scores.update(aligned(repairs))
+    for article, field, k, text in pending:
+        if field == "title":
+            article["translation"]["provider"] = (
+                "llm_repair"
+                if k in repairs
+                else (
+                    "cache"
+                    if k not in jobs
+                    else (
+                        "local"
+                        if os.getenv("ARGUS_MT_DIR")
+                        else "llm" if os.getenv("ARGUS_TRANSLATE_URL") else "web"
+                    )
+                )
+            )
+        if k in scores:
+            article["translation"]["alignment"] = round(scores[k], 4)
+        if (
+            k in cache
+            and valid_translation(text, cache[k])
+            and scores.get(k, 1) >= 0.65
+        ):
+            article["translation"][field] = cache[k]
+        else:
+            successful.pop(k, None)
+            if field == "title":
+                article["translation"]["issue"] = (
+                    "alignment" if k in scores else "unavailable_or_invalid"
+                )
     with db:
         db.executemany(
             "insert or replace into translations values (?,?)", successful.items()
         )
-    cache.update(successful)
-    for article, field, key in pending:
-        if key in cache and detect(cache[key]) == "en":
-            article["translation"][field] = cache[key]
+        db.executemany(
+            "delete from translations where id=?",
+            [(k,) for k, v in scores.items() if v < 0.65],
+        )
     for event in events:
         for article in event["articles"]:
             if trans := article.get("translation"):
@@ -217,6 +325,11 @@ def enrich(db, events, translator=translate):
                     not article.get("summary") or trans.get("summary")
                 ):
                     trans["status"] = "translated"
+            article["translation_gate"] = (
+                "accepted"
+                if trans and trans.get("title")
+                else "pending" if trans else "original"
+            )
             article["display_title"] = (
                 article.get("translation", {}).get("title")
                 if trans

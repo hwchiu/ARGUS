@@ -1,3 +1,5 @@
+from discovery import prepare, geo_stats, registry
+from semantic import score as semantic_score
 from global_news import expansion, metrics, diversify
 import gdelt
 from editorial_review import review_articles
@@ -88,7 +90,7 @@ def daily(db, end=None, collector=collect, tasks=None):
                         **metadata,
                     )
                 )
-                rows.extend(items)
+                rows.extend(dict(item, task_id=i) for item in items)
 
     history = [json.loads(v) for v, in db.execute("select body from events")]
     if tasks is None:
@@ -120,19 +122,12 @@ def daily(db, end=None, collector=collect, tasks=None):
     execute(list(dict.fromkeys(repairs)))
     from relevance import route
 
+    rows = prepare(rows)
     for item in rows:
-        if "-" in item.get("edition", ""):
-            signal = route(item["title"], "", "")
-            if not signal:
-                signal = dict(
-                    tier="review",
-                    reason="市場查詢命中，待核實公司與產業關聯",
-                    title_terms=[],
-                    organization_terms=[],
-                    theme_terms=[],
-                    context=[],
-                )
-            item["relevance"] = signal
+        if item.get("edition") and "-" not in item["edition"]:
+            item["market"] = registry["base_markets"].get(item["edition"])
+    semantic_stats = semantic_score([r for r in rows if "embedding" not in r])
+    rows.sort(key=lambda r: r.get("embedding", {}).get("cosine", -1), reverse=True)
     review_articles(rows)
     changed = merge(history, rows, prior)
     if not ledger or not all(e["articles"] for e in changed):
@@ -165,9 +160,7 @@ def daily(db, end=None, collector=collect, tasks=None):
                 entities, hits = classify(title)
                 article["english_entities"] = entities
                 # A second pass on verified English text recovers local-language event terms.
-                if "-" in article.get("edition", "") and (
-                    translated_signal := route(title, "", "")
-                ):
+                if translated_signal := route(title, "", ""):
                     article["english_relevance"] = translated_signal
                     if translated_signal["tier"] == "direct" and entities:
                         event["relevance_tier"] = "direct"
@@ -179,6 +172,14 @@ def daily(db, end=None, collector=collect, tasks=None):
         day=day, start=prior, end=end, status=status, ledger=ledger, events=changed
     )
     report["global_news"] = metrics(changed, ledger)
+    report["geography"] = geo_stats(changed)
+    report["semantic"] = semantic_stats
+    report["semantic"]["archive_sample"] = {
+        k: sum(l.get("semantic", {}).get(k, 0) for l in ledger)
+        for k in ("eligible", "evaluated", "matches")
+    }
+    if semantic_stats["status"] == "unavailable" and report["status"] == "Complete":
+        report["status"] = "Partial"
     report["lead_ids"] = diversify(changed)
     if report["global_news"]["pending"] and status == "Complete":
         report["status"] = "Partial"
