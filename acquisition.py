@@ -1,4 +1,4 @@
-import calendar, time, feedparser, httpx, hashlib
+import calendar, feedparser, httpx
 from datetime import datetime, UTC
 from urllib.parse import urlencode, urlsplit
 from domain import groups
@@ -12,21 +12,33 @@ feeds = {
 }
 
 
-def plan():
-    yield "broad", "semiconductor", "en"
-    yield "broad", "半導體", "zh"
-    yield "broad", "半導体", "ja"
-    yield "broad", "반도체", "ko"
-    yield "broad", "semiconductor export controls", "en"
+def plan_domains():
+    yield ("broad", "semiconductor", "en"), "跨領域"
+    yield ("broad", "半導體", "zh"), "跨領域"
+    yield ("broad", "半導体", "ja"), "跨領域"
+    yield ("broad", "반도체", "ko"), "跨領域"
+    yield ("broad", "semiconductor export controls", "en"), "Government"
     for url in feeds.values():
-        yield "source", url, ""
+        yield ("source", url, ""), (
+            "Fabless" if url == feeds["NVIDIA Blog"] else "跨領域"
+        )
     for category, names in groups.items():
         for i in range(0, len(names), 4):
             batch = names[i : i + 4]
             for lang, idx, term in [("en", 0, "semiconductor"), ("zh", -1, "半導體")]:
-                yield "entity", "(" + " OR ".join(
-                    '"' + s.split("/")[idx] + '"' for s in batch
-                ) + ") " + term, lang
+                yield (
+                    "entity",
+                    "("
+                    + " OR ".join('"' + s.split("/")[idx] + '"' for s in batch)
+                    + ") "
+                    + term,
+                    lang,
+                ), category
+
+
+def plan():
+    for task, _ in plan_domains():
+        yield task
 
 
 def read(url):

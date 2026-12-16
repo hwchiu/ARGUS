@@ -42,3 +42,11 @@ python ui_check.py http://127.0.0.1:8000
 UI check assumes populated semiconductor data including TSMC. CHROMIUM can specify a local binary. For backups use SQLite online backup, run PRAGMA integrity_check on the restored database and compare reports before switching volumes.
 
 See [validation](VALIDATION.md) for evidence and outstanding gates. Query completion cannot guarantee event recall.
+
+## Language, coverage and domain research
+
+Japanese and Korean titles and available feed excerpts receive machine English translations during the daily batch. The original text and language remain in the report. Successful translations are cached locally by language and exact text. ARGUS submits public feed text to the Google Translate web endpoint. The endpoint has no service guarantee. Failures remain visible in the report and do not change acquisition watermarks.
+
+The daily Coverage Matrix groups recorded Source, Entity and Research tasks by domain. Broad discovery appears under the matching domain. Counts refer to tasks, and checked with zero results means only that the query returned nothing. Source failures and unresolved government or export-control tasks are prioritized as critical gaps. Research hits do not clear a primary collection failure. Legacy reports build the matrix from their recorded ledger at read time.
+
+Run `python knowledge_audit.py` to inspect progress against the proposed v1 inventory. The curated registry can be inspected under Domain Knowledge. A source-backed entry in the registry does not enable a live source or change classifier behavior by itself.

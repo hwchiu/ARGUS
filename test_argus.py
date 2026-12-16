@@ -134,3 +134,65 @@ class Test(unittest.TestCase):
                 c.put(url, headers={"Authorization": "Bearer abc"}).status_code, 200
             )
             self.assertEqual(c.get("/api/report/missing").status_code, 404)
+
+
+class LanguageAndCoverageTests(unittest.TestCase):
+    def test_translation_preserves_original_and_reuses_cache(self):
+        import sqlite3
+        from translation import enrich
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        articles = [
+            dict(row, title="半導体の需要が増加", summary=""),
+            dict(row, title="반도체 수출 증가", summary=""),
+        ]
+        event = {"title": articles[0]["title"], "articles": articles}
+        originals = [a["title"] for a in articles]
+        enrich(
+            db,
+            [event],
+            lambda text, lang: {
+                "ja": "Chip demand increases",
+                "ko": "Chip exports increase",
+            }[lang],
+        )
+        self.assertEqual([a["language"] for a in articles], ["ja", "ko"])
+        self.assertEqual([a["title"] for a in articles], originals)
+        self.assertEqual(event["translation"]["title"], "Chip demand increases")
+        enrich(db, [event], lambda *args: self.fail("cache miss"))
+        self.assertEqual(articles[1]["translation"]["status"], "translated")
+
+    def test_unavailable_translation(self):
+        import sqlite3
+        from translation import enrich
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        article = dict(row, title="半導体の需要が増加")
+        event = {"title": article["title"], "articles": [article]}
+
+        def fail(*args):
+            raise ValueError("provider unavailable")
+
+        enrich(db, [event], fail)
+        self.assertEqual(article["translation"]["status"], "unavailable")
+        self.assertEqual(article["language"], "ja")
+
+    def test_coverage_distinguishes_empty_pending_error(self):
+        from coverage_matrix import coverage_matrix
+
+        base = {"lang": "en", "count": 0, "target": "test", "domain": "Government"}
+        ledger = [
+            dict(base, channel="source", issues=["HTTPStatusError"]),
+            dict(base, channel="entity", issues=[]),
+            dict(base, channel="broad", issues=["result cap"]),
+            dict(base, channel="gap", issues=[], count=1),
+        ]
+        matrix = coverage_matrix(dict(status="Partial", ledger=ledger))
+        self.assertEqual(matrix["gate"], "incomplete")
+        self.assertEqual(matrix["critical_gaps"], 2)
+        self.assertEqual(matrix["sources"], dict(completed=0, planned=1))
+        self.assertEqual(matrix["rows"][0]["entity"][0]["status"], "no_results")
+        self.assertEqual(matrix["rows"][0]["source"][0]["status"], "source_error")
+        self.assertEqual(matrix["rows"][0]["broad"][0]["status"], "pending")

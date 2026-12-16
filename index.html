@@ -170,6 +170,23 @@
         break-inside: avoid;
       }
     }
+    th,
+    td {
+      padding: 12px;
+      vertical-align: top;
+      text-align: left;
+      border-bottom: 1px solid #d8dedd;
+      min-width: 120px;
+    }
+    td ul,
+    th ul {
+      padding-left: 18px;
+      font-weight: 400;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
   </style>
   <header>
     <strong>ARGUS</strong><span>半導體產業情報</span
@@ -289,13 +306,114 @@
           : "");
       draw();
     }
+    const statusLabels = {
+      checked: "已檢查",
+      no_results: "已檢查・無結果",
+      pending: "待補查",
+      source_error: "來源異常",
+    };
+    function renderMatrix(matrix, match) {
+      const tally = (v) => v.completed + "/" + v.planned;
+      const cell = (tasks) =>
+        tasks
+          .map(
+            (t) =>
+              "<li>" +
+              esc(t.target) +
+              " · " +
+              statusLabels[t.status] +
+              (t.issues.length ? " (" + esc(t.issues.join(", ")) + ")" : "") +
+              "</li>",
+          )
+          .join("");
+      return (
+        "<p><b>Coverage Gate · " +
+        (matrix.gate === "passed" ? "已完成本批查詢" : "尚未通過完整性驗收") +
+        "</b><br>來源 " +
+        tally(matrix.sources) +
+        " · 實體查詢 " +
+        tally(matrix.entities) +
+        " · 重大缺口 " +
+        matrix.critical_gaps +
+        " · 未解缺口 " +
+        matrix.unresolved +
+        "</p><p>計數以查詢任務為單位。無結果指該次查詢無回傳。</p>" +
+        '<div style="overflow:auto"><table><thead><tr><th>Domain</th><th>Source</th><th>Entity</th><th>Research</th></tr></thead><tbody>' +
+        matrix.rows
+          .filter(match)
+          .map(
+            (row) =>
+              "<tr><th scope='row'>" +
+              esc(row.domain) +
+              (row.broad.length ? "<ul>" + cell(row.broad) + "</ul>" : "") +
+              "</th>" +
+              ["source", "entity", "research"]
+                .map(
+                  (k) =>
+                    "<td>" +
+                    (row[k].length
+                      ? "<ul>" + cell(row[k]) + "</ul>"
+                      : "未安排") +
+                    "</td>",
+                )
+                .join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>"
+      );
+    }
+    const originalLanguage = (lang) =>
+      ({ ja: "日文 · JA", ko: "韓文 · KO" })[lang] || "";
+    function renderArticle(a) {
+      const t = a.translation || {};
+      const label = originalLanguage(a.language);
+      return (
+        '<article><a target="_blank" rel="noopener noreferrer" href="' +
+        esc(a.url) +
+        '">' +
+        esc(a.publisher) +
+        " ↗</a>　" +
+        dt(a.ts) +
+        (label
+          ? "　·　原文 " +
+            label +
+            (t.status === "translated"
+              ? " · 機器英譯"
+              : t.title || t.summary
+                ? " · 部分英譯"
+                : " · 英譯未取得")
+          : "") +
+        "<br>" +
+        esc(t.title || a.title) +
+        "<p>" +
+        esc(t.summary || a.summary) +
+        "</p>" +
+        (t.title || t.summary
+          ? '<details><summary>展開原文</summary><div lang="' +
+            esc(a.language) +
+            '">' +
+            esc(a.title) +
+            "<p>" +
+            esc(a.summary) +
+            "</p></div></details>"
+          : "") +
+        "</article>"
+      );
+    }
     function draw(more = false) {
       if (!more) limit = 50;
       let box = $("#content"),
         match = (o) => JSON.stringify(o).toLowerCase().includes(query);
       if (page >= 8) {
         let obj = [
-          { ...c.groups, ...c.events, Ontology: c.ontology },
+          {
+            知識缺口: c.knowledge_audit,
+            已查證登錄: c.knowledge,
+            ...c.groups,
+            ...c.events,
+            Ontology: c.ontology,
+          },
           c.feeds,
           {
             模式: "每日一次，由外部排程觸發",
@@ -331,6 +449,10 @@
               "</button></section>",
           )
           .join("");
+        return;
+      }
+      if (page === 4 && r.coverage_matrix) {
+        box.innerHTML = renderMatrix(r.coverage_matrix, match);
         return;
       }
       if ([4, 6].includes(page)) {
@@ -389,28 +511,16 @@
               "　" +
               esc(e.entities.join(" · ")) +
               "</small><h2>" +
-              esc(e.title) +
+              esc(e.translation?.title || e.title) +
               "</h2><small>" +
               e.articles.length +
               " 筆來源紀錄　" +
               (e.conflict ? "數字差異待核對" : "") +
+              (originalLanguage(e.language)
+                ? " · " + originalLanguage(e.language)
+                : "") +
               "　查看證據 ＋</small></summary>" +
-              e.articles
-                .map(
-                  (a) =>
-                    '<article><a target="_blank" rel="noopener noreferrer" href="' +
-                    esc(a.url) +
-                    '">' +
-                    esc(a.publisher) +
-                    " ↗</a>　" +
-                    dt(a.ts) +
-                    "<br>" +
-                    esc(a.title) +
-                    "<p>" +
-                    esc(a.summary) +
-                    "</p></article>",
-                )
-                .join("") +
+              e.articles.map(renderArticle).join("") +
               (!window.snapshot && page === 5
                 ? "<button onclick=\"review('" +
                   e.id +

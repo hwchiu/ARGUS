@@ -3,8 +3,10 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from domain import validate
-from acquisition import plan, collect, DAY, feeds
+from acquisition import plan, plan_domains, collect, DAY, feeds
 from intelligence import merge, key
+from translation import enrich
+from coverage_matrix import coverage_matrix
 
 TAIPEI = timezone(timedelta(hours=8))
 
@@ -45,6 +47,7 @@ def daily(db, end=None, collector=collect, tasks=None):
     cache = dict(db.execute("select id,result from checkpoints where day=?", (day,)))
     ledger = []
     rows = []
+    domains = dict(plan_domains())
 
     def run(task):
         i = key(task)
@@ -67,6 +70,7 @@ def daily(db, end=None, collector=collect, tasks=None):
                     dict(
                         id=i,
                         channel=task[0],
+                        domain=domains.get(task, "跨領域"),
                         target=task[1],
                         lang=task[2],
                         start=marks.get(i, prior),
@@ -83,13 +87,13 @@ def daily(db, end=None, collector=collect, tasks=None):
     repairs = []
     for l in gaps[:8]:
         q = reverse.get(l["target"], l["target"])
-        repairs.append(
-            (
-                "gap",
-                q + " chip" if l["lang"] != "zh" else q + " 晶片",
-                l["lang"] or "en",
-            )
+        repair = (
+            "gap",
+            q + " chip" if l["lang"] != "zh" else q + " 晶片",
+            l["lang"] or "en",
         )
+        repairs.append(repair)
+        domains[repair] = l["domain"]
     execute(list(dict.fromkeys(repairs)))
     history = [json.loads(v) for v, in db.execute("select body from events")]
     changed = merge(history, rows, prior)
@@ -100,9 +104,11 @@ def daily(db, end=None, collector=collect, tasks=None):
         if all(l["issues"] for l in ledger) and not rows
         else "Partial" if gaps else "Complete"
     )
+    enrich(db, changed)
     report = dict(
         day=day, start=prior, end=end, status=status, ledger=ledger, events=changed
     )
+    report["coverage_matrix"] = coverage_matrix(report)
     with db:
         for l in ledger:
             db.execute(

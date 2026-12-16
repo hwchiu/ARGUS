@@ -1,0 +1,29 @@
+{
+  "version": "0.1.1",
+  "records": [
+    {
+      "id": "tech.euv", "type": "technology", "name": "Extreme ultraviolet lithography",
+      "aliases": {"en": ["EUV lithography"], "zh": ["極紫外光微影"], "ja": ["EUV露光"], "ko": ["극자외선 노광"]},
+      "categories": ["Equipment"], "source": "https://www.asml.com/en/products/euv-lithography-systems", "checked_at": "2026-12-16"
+    },
+    {
+      "id": "regulator.us.bis", "type": "government", "name": "Bureau of Industry and Security",
+      "aliases": {"en": ["BIS"], "zh": ["美國工業暨安全局"]},
+      "categories": ["Government"], "source": "https://www.bis.gov/regulations/ear/744", "checked_at": "2026-12-16"
+    },
+    {
+      "id": "policy.us.ear.744.23", "type": "policy", "name": "EAR § 744.23 semiconductor end-use controls",
+      "aliases": {"en": ["744.23", "semiconductor manufacturing equipment end use controls"]},
+      "categories": ["Government", "Equipment"], "source": "https://www.bis.gov/regulations/ear/744", "checked_at": "2026-12-16"
+    },
+    {
+      "id": "product.asml.euv-systems", "type": "product", "name": "ASML EUV lithography systems",
+      "aliases": {"en": ["NXE", "EXE", "High NA EUV"]},
+      "categories": ["Equipment"], "source": "https://www.asml.com/en/products/euv-lithography-systems", "checked_at": "2026-12-16"
+    }
+  ],
+  "relations": [
+    {"from": "regulator.us.bis", "predicate": "issues", "to": "policy.us.ear.744.23", "source": "https://www.bis.gov/regulations/ear/744"},
+    {"from": "product.asml.euv-systems", "predicate": "uses", "to": "tech.euv", "source": "https://www.asml.com/en/products/euv-lithography-systems"}
+  ]
+}

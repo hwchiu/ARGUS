@@ -5,6 +5,8 @@ from pathlib import Path
 from agent import connect
 from domain import groups, events, ontology
 from acquisition import feeds, plan
+from coverage_matrix import coverage_matrix
+from knowledge_audit import knowledge, audit
 from typing import Literal
 
 app = FastAPI(title="ARGUS")
@@ -31,6 +33,8 @@ def catalog(db=Depends(connection)):
         groups=groups,
         events=events,
         ontology=ontology,
+        knowledge=knowledge,
+        knowledge_audit=audit(),
         feeds=feeds,
         queries=list(plan()),
     )
@@ -61,14 +65,45 @@ def report(day: str, markdown: bool = False, db=Depends(connection)):
     if not data:
         raise HTTPException(404)
     r = json.loads(data[0])
+    matrix = r.setdefault("coverage_matrix", coverage_matrix(r))
     if not markdown:
         return r
-    lines = ["# ARGUS · " + day, r["status"], "## 來源缺口"]
+    lines = [
+        "# ARGUS · " + day,
+        r["status"],
+        "## Coverage Matrix",
+        f"Gate {matrix['gate']} · 重大缺口 {matrix['critical_gaps']} · 未解缺口 {matrix['unresolved']}",
+    ]
+    for row in matrix["rows"]:
+        lines.append("### " + row["domain"])
+        for channel in ("broad", "source", "entity", "research"):
+            for task in row[channel]:
+                lines.append(
+                    f"- {channel} · {task['target']} · {task['status']} ({task['count']})"
+                )
+    lines.append("## 來源缺口")
     lines.extend(
         l["target"] + " — " + ", ".join(l["issues"]) for l in r["ledger"] if l["issues"]
     )
     lines.append("## 事件")
     for e in r["events"]:
-        lines.append("### " + e["change"] + " · " + e["title"].replace("<", "&lt;"))
-        lines.extend(a["url"] for a in e["articles"])
+        lines.append(
+            "### "
+            + e["change"]
+            + " · "
+            + (e.get("translation", {}).get("title") or e["title"]).replace("<", "&lt;")
+        )
+        for a in e["articles"]:
+            lines.append(a["url"])
+            if a.get("language") in {"ja", "ko"}:
+                t = a.get("translation", {})
+                if t.get("title"):
+                    lines.append("English · " + t["title"].replace("<", "&lt;"))
+                if t.get("summary"):
+                    lines.append(t["summary"].replace("<", "&lt;"))
+                lines.append(
+                    a["language"].upper() + " · " + a["title"].replace("<", "&lt;")
+                )
+                if a.get("summary"):
+                    lines.append(a["summary"].replace("<", "&lt;"))
     return PlainTextResponse("\n\n".join(lines))
