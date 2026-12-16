@@ -1,0 +1,14 @@
+services:
+  agent:
+    build: .
+    profiles: [batch]
+    volumes: [data:/data]
+  web:
+    build: .
+    command: ["uvicorn","web:app","--host","0.0.0.0","--port","8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [data:/data]
+    environment:
+      - ARGUS_REVIEW_TOKEN
+volumes:
+  data: {}

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ARGUS · 半導體日報</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      color: #152d43;
+      background: #fafbf9;
+      font:
+        15px/1.65 system-ui,
+        sans-serif;
+      max-width: 1240px;
+      padding: 0 5% 80px;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 26px 0 20px;
+    }
+    strong {
+      letter-spacing: 0.18em;
+      font-size: 24px;
+    }
+    header span {
+      flex: 1;
+    }
+    nav {
+      border-block: 1px solid #d8dedd;
+      gap: 0;
+      flex-wrap: nowrap;
+      overflow: auto;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #ced8d9;
+      border-radius: 6px;
+      padding: 7px 12px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    nav button {
+      white-space: nowrap;
+      border: 0;
+      background: none;
+      padding: 14px 13px;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    button:hover,
+    nav .on {
+      color: #08796c;
+      border-color: #08796c;
+    }
+    h1 {
+      font:
+        600 clamp(30px, 4vw, 50px)/1.2 Georgia,
+        serif;
+      letter-spacing: -0.03em;
+      margin: 26px 0 12px;
+    }
+    h2 {
+      font-size: 22px;
+      line-height: 1.5;
+      margin: 6px 0;
+    }
+    p,
+    small,
+    header span {
+      color: #526779;
+    }
+    small {
+      font-size: 13px;
+    }
+    a,
+    b {
+      color: #08796c;
+    }
+    a {
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .warn {
+      color: #91420c;
+      background: #fff0db;
+      padding: 12px 16px;
+      margin: 15px 0;
+      border-left: 3px solid #c27328;
+    }
+    section,
+    details {
+      border-top: 1px solid #d8dedd;
+      padding: 18px 0;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      display: block;
+    }
+    summary:hover h2 {
+      color: #08796c;
+    }
+    article {
+      background: white;
+      padding: 16px;
+      border-left: 2px solid #a7ccc3;
+      margin-top: 12px;
+    }
+    #tools {
+      margin: 20px 0;
+    }
+    input {
+      flex: 1;
+    }
+    #content {
+      margin-top: 18px;
+    }
+    .lead h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      max-width: 920px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 610px) {
+      header span {
+        display: none;
+      }
+      header {
+        justify-content: space-between;
+      }
+      input {
+        flex-basis: 100%;
+      }
+      h2 {
+        font-size: 18px;
+      }
+    }
+    @media print {
+      nav,
+      #tools,
+      button,
+      select {
+        display: none;
+      }
+      details {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <header>
+    <strong>ARGUS</strong><span>半導體產業情報</span
+    ><select id="day" aria-label="報告日期"></select>
+  </header>
+  <nav></nav>
+  <main>
+    <h1></h1>
+    <div id="info"></div>
+    <div class="row" id="tools"></div>
+    <div id="content"></div>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) => "&#" + c.charCodeAt(0) + ";",
+        ),
+      dt = (t) =>
+        new Date(t * 1000).toLocaleString("zh-TW", {
+          timeZone: "Asia/Taipei",
+          hour12: false,
+        }),
+      opt = (s) => "<option>" + esc(s) + "</option>";
+    let c,
+      r,
+      page = 0,
+      query = "",
+      cat = "",
+      seq = 0,
+      limit = 50;
+    const pages = [
+      "每日焦點",
+      "事件探索",
+      "公司情報",
+      "時間軸",
+      "涵蓋檢查",
+      "待審核",
+      "批次紀錄",
+      "歷史報告",
+      "領域知識",
+      "來源清單",
+      "執行設定",
+    ];
+    async function get(url) {
+      if (window.snapshot)
+        return window.snapshot[url.includes("catalog") ? 0 : 1];
+      let res = await fetch(url);
+      if (!res.ok) throw Error("讀取失敗 " + res.status);
+      return res.json();
+    }
+    async function load() {
+      let ticket = ++seq;
+      try {
+        let data = $("#day").value
+          ? await get("/api/report/" + $("#day").value)
+          : null;
+        if (ticket !== seq) return;
+        r = data;
+        show(page);
+      } catch (e) {
+        $("#content").textContent = e;
+      }
+    }
+    function show(i) {
+      page = i;
+      query = cat = "";
+      $("nav").innerHTML = pages
+        .map(
+          (p, j) =>
+            '<button class="' +
+            (j === i ? "on" : "") +
+            '" onclick="show(' +
+            j +
+            ')">' +
+            p +
+            "</button>",
+        )
+        .join("");
+      $("nav .on").scrollIntoView({ block: "nearest", inline: "nearest" });
+      $("h1").textContent = pages[i];
+      $("#info").innerHTML = r
+        ? dt(r.start) +
+          " — " +
+          dt(r.end) +
+          "　台北時間　·　" +
+          r.events.length +
+          " 組候選事件" +
+          (r.status === "Complete"
+            ? "　·　查詢完成"
+            : '<div class="warn">' +
+              (r.status === "Failed" ? "批次失敗" : "資料不完整") +
+              " · " +
+              r.ledger.filter((x) => x.issues.length).length +
+              ' 項查詢有缺口　<button onclick="show(4)">查看原因</button></div>')
+        : "尚無批次報告";
+      $("#tools").innerHTML =
+        ([1, 2, 3, 4, 5, 6, 9].includes(i)
+          ? '<input aria-label="搜尋" placeholder="搜尋公司、標題、來源…" oninput="query=this.value.toLowerCase();draw()">'
+          : "") +
+        ([1, 2, 3, 5].includes(i)
+          ? '<select aria-label="事件類型" onchange="cat=this.value;draw()"><option value="">所有分類</option>' +
+            Object.keys(c.events).concat("待分類").map(opt).join("") +
+            "</select>"
+          : "") +
+        (!window.snapshot && r && [0, 7].includes(i)
+          ? '<a href="/api/report/' +
+            r.day +
+            '" download="ARGUS-' +
+            r.day +
+            '.json">JSON ↓</a><a href="/api/report/' +
+            r.day +
+            '?markdown=true" download="ARGUS-' +
+            r.day +
+            '.md">Markdown ↓</a><button onclick="print()">列印 / PDF</button>'
+          : "");
+      draw();
+    }
+    function draw(more = false) {
+      if (!more) limit = 50;
+      let box = $("#content"),
+        match = (o) => JSON.stringify(o).toLowerCase().includes(query);
+      if (page >= 8) {
+        let obj = [
+          { ...c.groups, ...c.events, Ontology: c.ontology },
+          c.feeds,
+          {
+            模式: "每日一次，由外部排程觸發",
+            回查: "72 小時",
+            並行: 4,
+            補查上限: 8,
+            查詢: c.queries,
+          },
+        ][page - 8];
+        box.innerHTML = Object.entries(obj)
+          .filter(match)
+          .map(
+            ([k, v]) =>
+              "<section><b>" +
+              esc(k) +
+              "</b><pre>" +
+              esc(JSON.stringify(v, null, 2)) +
+              "</pre></section>",
+          )
+          .join("");
+        return;
+      }
+      if (!r) {
+        box.textContent = "請先執行每日批次。";
+        return;
+      }
+      if (page === 7) {
+        box.innerHTML = c.days
+          .map(
+            (d) =>
+              '<section><button onclick="openDay(this.textContent)">' +
+              esc(d) +
+              "</button></section>",
+          )
+          .join("");
+        return;
+      }
+      if ([4, 6].includes(page)) {
+        box.innerHTML =
+          r.ledger
+            .filter(match)
+            .sort((a, b) => b.issues.length - a.issues.length)
+            .map(
+              (x) =>
+                "<section><b>" +
+                esc(x.channel) +
+                " · " +
+                esc(x.lang) +
+                "</b>　" +
+                esc(x.target) +
+                "<br>" +
+                esc(x.issues.join(", ") || "完成") +
+                "　" +
+                x.count +
+                " 筆 · " +
+                x.calls +
+                " 次請求 · 起點 " +
+                dt(x.start) +
+                "</section>",
+            )
+            .join("") || "沒有符合的查詢";
+        return;
+      }
+      let items = r.events.filter(
+        (e) =>
+          match(e) &&
+          (!cat || cat === e.category) &&
+          (page !== 5 ||
+            (e.review && !["accept", "reject"].includes(c.reviews[e.id]))),
+      );
+      if (page === 3) items.sort((a, b) => b.ts - a.ts);
+      if (page === 2)
+        items = items
+          .filter((e) => e.entities.length)
+          .sort((a, b) => a.entities.join().localeCompare(b.entities.join()));
+      box.innerHTML =
+        (page === 0
+          ? "<p>優先閱讀 · 依政策、營運風險及發布時間排序，列出前五件。標題取自來源，分類尚待核實。</p>"
+          : "") +
+        (page === 0 ? items.slice(0, 5) : items.slice(0, limit))
+          .map(
+            (e, i) =>
+              '<details class="' +
+              (!page && !i ? "lead" : "") +
+              '"><summary><small><b>' +
+              esc(e.category) +
+              "</b>　" +
+              e.change +
+              "　" +
+              dt(e.ts) +
+              "　" +
+              esc(e.entities.join(" · ")) +
+              "</small><h2>" +
+              esc(e.title) +
+              "</h2><small>" +
+              e.articles.length +
+              " 筆來源紀錄　" +
+              (e.conflict ? "數字差異待核對" : "") +
+              "　查看證據 ＋</small></summary>" +
+              e.articles
+                .map(
+                  (a) =>
+                    '<article><a target="_blank" rel="noopener noreferrer" href="' +
+                    esc(a.url) +
+                    '">' +
+                    esc(a.publisher) +
+                    " ↗</a>　" +
+                    dt(a.ts) +
+                    "<br>" +
+                    esc(a.title) +
+                    "<p>" +
+                    esc(a.summary) +
+                    "</p></article>",
+                )
+                .join("") +
+              (!window.snapshot && page === 5
+                ? "<button onclick=\"review('" +
+                  e.id +
+                  "','accept')\">確認</button> <button onclick=\"review('" +
+                  e.id +
+                  "','reject')\">排除</button>"
+                : "") +
+              "</details>",
+          )
+          .join("") +
+        (page && items.length > limit
+          ? '<button onclick="limit+=50;draw(true)">載入更多 · ' +
+            limit +
+            " / " +
+            items.length +
+            "</button>"
+          : "") +
+        (items.length ? "" : "未找到事件，請確認涵蓋狀態。") +
+        (page === 0 ? '<button onclick="show(1)">全部事件 →</button>' : "");
+    }
+    async function review(id, v) {
+      if (location.protocol === "file:") return alert("離線快照僅供閱讀");
+      let t = prompt("審核權杖");
+      if (!t) return;
+      let a = await fetch("/api/review/" + id + "/" + v, {
+        method: "PUT",
+        headers: { Authorization: "Bearer " + t },
+      });
+      if (!a.ok) return alert("未能儲存 " + a.status);
+      c.reviews[id] = v;
+      draw();
+    }
+    function openDay(d) {
+      $("#day").value = d;
+      page = 0;
+      load();
+    }
+    get("/api/catalog")
+      .then((data) => {
+        c = data;
+        $("#day").innerHTML = c.days.map(opt).join("");
+        $("#day").onchange = load;
+        load();
+      })
+      .catch((e) => ($("#content").textContent = e));
+  </script>
+</html>

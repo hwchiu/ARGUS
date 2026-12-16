@@ -1,0 +1,136 @@
+import os, tempfile, unittest, json
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from web import app
+from agent import connect, daily, DAY
+from acquisition import collect, plan
+from intelligence import merge, key
+from domain import classify, validate
+from benchmark import score
+
+T = 1797375600
+a = ("broad", "chip", "en")
+b = ("entity", "TSMC", "en")
+row = dict(
+    ts=T - 1,
+    publisher="Test",
+    title="台積電 11 月營收增加 20%",
+    url="https://example.org/1",
+    summary="",
+)
+
+
+class Test(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(
+            os.environ, ARGUS_DB=tmp.name + "/test.db", ARGUS_REVIEW_TOKEN="abc"
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        self.db = connect()
+        self.addCleanup(self.db.close)
+
+    def test_domain(self):
+        validate()
+        self.assertEqual(len(set(plan())), len(list(plan())))
+        for name in ["엔비디아", "エヌビディア", "輝達", "NVIDIA"]:
+            self.assertEqual(classify(name)[0], ["NVIDIA"])
+        self.assertIn("政策與管制", classify("出口管制")[1])
+
+    def test_score(self):
+        self.assertEqual(
+            [x["gain"] for x in score([1, 2], dict(broad=[1, 1], gap=[2]))],
+            [1, 0, 0, 1, 0],
+        )
+
+    def test_window(self):
+        feed = (
+            '<rss version="2.0"><channel><title>A</title>'
+            + "".join(
+                f"<item><title>News</title><link>https://example.org/{i}</link><pubDate>Wed, 16 Dec 2026 00:00:0{i} GMT</pubDate></item>"
+                for i in range(3)
+            )
+            + "</channel></rss>"
+        )
+        import calendar
+
+        start = calendar.timegm((2026, 12, 16, 0, 0, 0))
+        items, issues, _ = collect(a, start, start + 2, lambda url: feed.encode())
+        self.assertEqual([i["ts"] for i in items], [start, start + 1])
+        self.assertFalse(issues)
+
+    def test_malformed(self):
+        self.assertTrue(collect(a, T - DAY, T, lambda url: b"<html>error</html>")[1])
+
+    def test_cap(self):
+        with patch("acquisition.parse", return_value=[row] * 100):
+            _, issues, n = collect(a, T - DAY, T, lambda url: b"")
+            self.assertIn("result cap", issues)
+            self.assertLessEqual(n, 9)
+
+    def test_delayed_and_partial(self):
+        first = daily(
+            self.db,
+            T,
+            lambda task, *args: ([row], ["timeout"] if task == a else [], 1),
+            [a, b],
+        )
+        self.assertEqual(first["status"], "Partial")
+        self.assertEqual(first["ledger"][-1]["channel"], "gap")
+        self.assertEqual(dict(self.db.execute("select * from marks"))[key(a)], T - DAY)
+        second = daily(
+            self.db,
+            T + 2 * DAY + 7200,
+            lambda *args: (
+                [row, dict(row, url="https://example.org/2", title="晶圓廠停電")],
+                [],
+                1,
+            ),
+            [a, b],
+        )
+        self.assertEqual([x["start"] for x in second["ledger"]], [T - DAY, T])
+        self.assertEqual([e["change"] for e in second["events"]], ["RECOVERED"])
+
+    def test_restart(self):
+        def fail(task, *args):
+            if task == b:
+                raise RuntimeError()
+            return [row], [], 1
+
+        with self.assertRaises(RuntimeError):
+            daily(self.db, T, fail, [a, b])
+        self.assertFalse(list(self.db.execute("select * from marks")))
+        calls = []
+        result = daily(
+            self.db,
+            T + 60,
+            lambda task, *args: ([], calls.append(task) or [], 1),
+            [a, b],
+        )
+        self.assertEqual(calls, [b])
+        self.assertEqual(result["end"], T)
+        self.assertEqual(result, daily(self.db, T + 90, fail, [a, b]))
+
+    def test_conflict(self):
+        h = []
+        self.assertEqual(len(merge(h, [row, row], 0)), 1)
+        self.assertFalse(merge(h, [row], 0))
+        e = merge(h, [dict(row, title="更正 台積電 11 月營收增加 18%")], 0)[0]
+        self.assertTrue(e["conflict"])
+        self.assertEqual(e["change"], "CORRECTED")
+        self.assertEqual(len(e["articles"]), 2)
+
+    def test_api(self):
+        r = daily(self.db, T, lambda *args: ([row], [], 1), [a])
+        with TestClient(app) as c:
+            path = "/api/report/" + r["day"]
+            self.assertEqual(c.get(path).json(), r)
+            self.assertIn(row["url"], c.get(path + "?markdown=true").text)
+            url = "/api/review/" + r["events"][0]["id"] + "/accept"
+            self.assertEqual(c.put(url).status_code, 403)
+            self.assertEqual(
+                c.put(url, headers={"Authorization": "Bearer abc"}).status_code, 200
+            )
+            self.assertEqual(c.get("/api/report/missing").status_code, 404)
