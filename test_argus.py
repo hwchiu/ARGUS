@@ -212,26 +212,62 @@ class KnowledgeIntegration(unittest.TestCase):
         self.assertIn("製造", classify("メモリ量産")[1])
         self.assertIn("製造", classify("메모리 양산")[1])
 
-    def test_gdelt(self):
-        task = ("broad", "semiconductor", "gdelt")
-        doc = dict(
-            title="HBM4",
-            domain="example.org",
-            url="https://example.org/story",
-            sourcecountry="Japan",
-            language="Japanese",
-            seendate="20261215T010000Z",
-        )
-        rows, issues, _ = collect(
-            task, 1797292800, 1797379200, lambda url: json.dumps({"articles": [doc]})
-        )
+    def test_raw_archive(self):
+        import gdelt, io, zipfile
+
+        stamp = "20261215070000"
+        fname = stamp + ".translation.gkg.csv"
+        fields = [""] * 27
+        fields[0:5] = [
+            stamp + "-T0",
+            stamp,
+            "1",
+            "example.org",
+            "https://example.org/test",
+        ]
+        fields[25:] = ["srclc:jpn;eng:GT", "<PAGE_TITLE>TSMC &amp; chips</PAGE_TITLE>"]
+        f = io.BytesIO()
+        with zipfile.ZipFile(f, "w") as archive:
+            archive.writestr(fname, "\t".join(fields))
+        articles, issues, total = gdelt.parse(f, gdelt.BASE + fname + ".zip")
+        self.assertEqual(articles[0]["title"], "TSMC & chips")
+        self.assertEqual(articles[0]["source_language"], "jpn")
+        self.assertEqual(total, 1)
         self.assertFalse(issues)
-        self.assertEqual(rows[0]["time_basis"], "gdelt_seen")
-        self.assertEqual(rows[0]["source_country"], "Japan")
-        self.assertTrue(collect(task, T - DAY, T, lambda url: b"bad response")[1])
-        self.assertIn(
-            "result cap",
-            collect(
-                task, T - DAY, T, lambda url: json.dumps({"articles": [doc] * 250})
-            )[1],
-        )
+        with self.assertRaises(zipfile.BadZipFile):
+            gdelt.parse(io.BytesIO(b"broken"), gdelt.BASE + fname + ".zip")
+
+    def test_raw_windows(self):
+        import gdelt
+
+        a = list(gdelt.tasks(T + 7, T + DAY + 7))
+        b = list(gdelt.tasks(T + DAY + 7, T + 2 * DAY + 7))
+        self.assertEqual(len(a), 192)
+        self.assertFalse(set(a) & set(b))
+
+    def test_raw_recovery(self):
+        import gdelt
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(
+            os.environ, ARGUS_DB=tmp + "/db"
+        ), patch("agent.plan", return_value=[]):
+            db = connect()
+            self.addCleanup(db.close)
+            urls = list(gdelt.tasks(T - DAY, T))
+
+            def fetch(url):
+                if url == urls[0][1]:
+                    return [], ["HTTP 404"], 1, dict(scanned=0, bytes=0)
+                return [], [], 1, dict(scanned=10, bytes=100)
+
+            with patch("gdelt.collect", side_effect=fetch):
+                r = daily(db, T)
+                self.assertEqual(r["status"], "Partial")
+                self.assertEqual(r["coverage_matrix"]["gkg"]["downloaded"], 191)
+            with patch(
+                "gdelt.collect", return_value=([], [], 1, dict(scanned=10, bytes=100))
+            ) as ok:
+                r = daily(db, T + DAY)
+                self.assertEqual(ok.call_count, 193)
+                self.assertEqual(r["status"], "Complete")
+                self.assertFalse(list(db.execute("select * from raw_retry")))

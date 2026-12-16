@@ -18,7 +18,10 @@ def coverage_matrix(report):
         if task["issues"]:
             status = (
                 "source_error"
-                if any(issue.endswith(("Error", "Timeout")) for issue in task["issues"])
+                if any(
+                    issue.startswith("HTTP ") or issue.endswith(("Error", "Timeout"))
+                    for issue in task["issues"]
+                )
                 else "pending"
             )
         else:
@@ -56,7 +59,15 @@ def coverage_matrix(report):
         == "Government"
         or "export control" in task["target"]
     ]
+    raw = [t for t in report["ledger"] if t["lang"] == "gkg"]
     return dict(
+        gkg=dict(
+            planned=len(raw),
+            downloaded=sum(bool(t.get("scanned")) for t in raw),
+            scanned=sum(t.get("scanned", 0) for t in raw),
+            matched=sum(t["count"] for t in raw),
+            bytes=sum(t.get("bytes", 0) for t in raw),
+        ),
         sources=totals("source"),
         entities=totals("entity"),
         unresolved=len(gaps),

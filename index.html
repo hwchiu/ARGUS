@@ -337,6 +337,10 @@
         matrix.critical_gaps +
         " · 未解缺口 " +
         matrix.unresolved +
+        (matrix.gkg?.planned ? "<br>GDELT GKG · 解析檔案 " +
+          matrix.gkg.downloaded + "/" + matrix.gkg.planned +
+          " · 掃描 " + matrix.gkg.scanned + " 筆 · 初篩 " + matrix.gkg.matched +
+          " 筆 · " + (matrix.gkg.bytes/1048576).toFixed(1) + " MiB" : "") +
         "</p><p>計數以查詢任務為單位。無結果指該次查詢無回傳。</p>" +
         '<div style="overflow:auto"><table><thead><tr><th>Domain</th><th>Source</th><th>Entity</th><th>Research</th></tr></thead><tbody>' +
         matrix.rows
@@ -374,7 +378,7 @@
         '">' +
         esc(a.publisher) +
         " ↗</a>　" +
-        dt(a.ts) + (a.provider==="GDELT" ? " · GDELT 收錄時間 · "+esc(a.source_country)+" · "+esc(a.source_language) : "") +
+        dt(a.ts) + (a.provider==="GDELT" ? " · GDELT 收錄時間 · "+[a.source_country,a.source_language,a.gkg_id].filter(Boolean).map(esc).join(" · ") : "") +
         (label
           ? "　·　原文 " +
             label +
@@ -471,7 +475,7 @@
                 "<br>" +
                 esc(x.issues.join(", ") || "完成") +
                 "　" +
-                x.count +
+                (x.scanned ? "掃描 "+x.scanned+" 筆 · 命中 " : "") + x.count +
                 " 筆 · " +
                 x.calls +
                 " 次請求 · 起點 " +

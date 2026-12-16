@@ -1,8 +1,6 @@
 import calendar, feedparser, httpx
 from datetime import datetime, UTC
 from urllib.parse import urlencode, urlsplit
-import os
-import gdelt
 from taxonomy import searches
 from domain import groups
 from trafilatura import extract
@@ -17,8 +15,6 @@ feeds = {
 
 def plan_domains():
     yield from searches()
-    if os.getenv("ARGUS_GDELT") == "1":
-        yield ("broad", "semiconductor", "gdelt"), "跨領域"
     yield ("broad", "semiconductor", "en"), "跨領域"
     yield ("broad", "半導體", "zh"), "跨領域"
     yield ("broad", "半導体", "ja"), "跨領域"
@@ -114,21 +110,16 @@ def search(q, lang, lo, hi):
 
 def collect(task, start, end, fetch=read):
     channel, q, lang = task
-    is_gdelt = lang == "gdelt"
     pending = [(start - 3 * DAY, end)]
     rows = {}
     issues = set()
     calls = 0
     while pending and calls < 9:
         lo, hi = pending.pop()
-        url = (
-            gdelt.endpoint(q, lo, hi)
-            if is_gdelt
-            else (q if channel == "source" else search(q, lang, lo, hi))
-        )
+        url = q if channel == "source" else search(q, lang, lo, hi)
         calls += 1
         try:
-            batch = gdelt.articles(fetch(url)) if is_gdelt else parse(fetch(url))
+            batch = parse(fetch(url))
         except Exception as exc:
             issues.add(type(exc).__name__)
             continue
@@ -138,8 +129,8 @@ def collect(task, start, end, fetch=read):
         if channel == "source":
             if not batch or min(x["ts"] for x in batch) > lo:
                 issues.add("short history")
-        elif len(batch) >= (250 if is_gdelt else 100):
-            if hi - lo >= (1800 if is_gdelt else DAY + 1):
+        elif len(batch) >= 100:
+            if hi - lo > DAY:
                 mid = (hi + lo) // 2
                 pending.extend([(lo, mid), (mid, hi)])
             else:
