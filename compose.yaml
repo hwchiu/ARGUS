@@ -2,6 +2,13 @@ services:
   agent:
     build: .
     profiles: [batch]
+    environment:
+      - ARGUS_TRANSLATE_URL
+      - ARGUS_TRANSLATE_MODEL
+      - ARGUS_TRANSLATE_TOKEN
+      - ARGUS_EDITIONS
+      - ARGUS_MARKET_BUDGET
+      - OPENBLAS_NUM_THREADS=1
     volumes: [data:/data]
   web:
     build: .

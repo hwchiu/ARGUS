@@ -9,7 +9,7 @@ from tempfile import SpooledTemporaryFile
 from urllib.parse import urlsplit
 
 import httpx
-from relevance import route
+from relevance import route, companies, technologies
 
 BASE = "https://data.gdeltproject.org/gdeltv2/"
 STEP = 900
@@ -61,7 +61,20 @@ def parse(stream, url):
                     headline, orgs, fields[7].decode(errors="replace"), locations
                 )
                 if not decision:
-                    continue
+                    # V2.1 ALLNAMES contains name,offset pairs. Never promote these to direct.
+                    names = fields[23].decode(errors="replace")
+                    if not names or not (
+                        companies.findall(names) and technologies.findall(names)
+                    ):
+                        continue
+                    decision = route(headline, names, "", locations)
+                    if not decision or decision["tier"] == "noise":
+                        continue
+                    decision.update(
+                        tier="review", reason="GKG AllNames 補充線索，需核對原文"
+                    )
+                    decision["all_names"] = decision["organization_terms"]
+                    decision["organization_terms"] = []
                 lang = LANG.search(fields[25].decode(errors="replace"))
                 rows.append(
                     dict(

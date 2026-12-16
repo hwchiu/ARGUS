@@ -95,8 +95,9 @@ def parse(data):
 
 
 def search(q, lang, lo, hi):
-    region = {"zh": "TW", "en": "US", "ja": "JP", "ko": "KR"}[lang]
-    code = "zh-TW" if lang == "zh" else lang
+    lang, _, market = lang.partition("-")
+    region = market or {"zh": "TW", "en": "US", "ja": "JP", "ko": "KR"}[lang]
+    code = "zh-TW" if lang == "zh" else (lang + "-" + market if market else lang)
     date = lambda t: datetime.fromtimestamp(t, UTC).date().isoformat()
     return "https://news.google.com/rss/search?" + urlencode(
         dict(
@@ -125,6 +126,8 @@ def collect(task, start, end, fetch=read):
             continue
         for row in batch:
             if lo <= row["ts"] < hi:
+                if channel != "source":
+                    row["edition"] = lang
                 rows[row["url"], row["title"], row["summary"]] = row
         if channel == "source":
             if not batch or min(x["ts"] for x in batch) > lo:

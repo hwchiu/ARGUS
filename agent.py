@@ -1,10 +1,11 @@
+from global_news import expansion, metrics, diversify
 import gdelt
 from editorial_review import review_articles
 import json, sqlite3, os, time, sys, signal
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor
-from domain import validate
+from domain import validate, classify
 from acquisition import plan, plan_domains, collect, DAY, feeds
 from intelligence import merge, key
 from translation import enrich
@@ -89,7 +90,15 @@ def daily(db, end=None, collector=collect, tasks=None):
                 )
                 rows.extend(items)
 
-    execute(list(plan()) if tasks is None else tasks)
+    history = [json.loads(v) for v, in db.execute("select body from events")]
+    if tasks is None:
+        extra = dict(
+            expansion([e for e in history if e["ts"] >= end - 7 * DAY], end // DAY)
+        )
+        domains.update(extra)
+        execute(list(plan()) + list(extra))
+    else:
+        execute(tasks)
     if tasks is None:
         outstanding = [
             ("source", url, gdelt.RAW)
@@ -109,7 +118,21 @@ def daily(db, end=None, collector=collect, tasks=None):
         repairs.append(repair)
         domains[repair] = l["domain"]
     execute(list(dict.fromkeys(repairs)))
-    history = [json.loads(v) for v, in db.execute("select body from events")]
+    from relevance import route
+
+    for item in rows:
+        if "-" in item.get("edition", ""):
+            signal = route(item["title"], "", "")
+            if not signal:
+                signal = dict(
+                    tier="review",
+                    reason="市場查詢命中，待核實公司與產業關聯",
+                    title_terms=[],
+                    organization_terms=[],
+                    theme_terms=[],
+                    context=[],
+                )
+            item["relevance"] = signal
     review_articles(rows)
     changed = merge(history, rows, prior)
     if not ledger or not all(e["articles"] for e in changed):
@@ -119,10 +142,46 @@ def daily(db, end=None, collector=collect, tasks=None):
         if all(l["issues"] for l in ledger) and not rows
         else "Partial" if gaps else "Complete"
     )
-    enrich(db, changed)
+    # Recheck untranslated headlines in a bounded lookback without duplicating new events.
+    changed_ids = {e["id"] for e in changed}
+    retry = [
+        e
+        for e in history
+        if e["id"] not in changed_ids
+        and e["ts"] >= end - 7 * DAY
+        and any(
+            a.get("translation") and not a.get("display_title") for a in e["articles"]
+        )
+    ][:100]
+    enrich(db, changed + retry)
+    changed.extend(
+        dict(e, change="UPDATED")
+        for e in retry
+        if all(a.get("display_title") for a in e["articles"])
+    )
+    for event in changed:
+        for article in event["articles"]:
+            if title := article.get("translation", {}).get("title"):
+                entities, hits = classify(title)
+                article["english_entities"] = entities
+                # A second pass on verified English text recovers local-language event terms.
+                if "-" in article.get("edition", "") and (
+                    translated_signal := route(title, "", "")
+                ):
+                    article["english_relevance"] = translated_signal
+                    if translated_signal["tier"] == "direct" and entities:
+                        event["relevance_tier"] = "direct"
+                        event["review"] = True
+                event["entities"] = sorted(set(event["entities"]).union(entities))
+                if hits and event["category"] == "待分類":
+                    event.update(category=next(iter(hits)), tags=hits, review=True)
     report = dict(
         day=day, start=prior, end=end, status=status, ledger=ledger, events=changed
     )
+    report["global_news"] = metrics(changed, ledger)
+    report["lead_ids"] = diversify(changed)
+    if report["global_news"]["pending"] and status == "Complete":
+        report["status"] = "Partial"
     report["coverage_matrix"] = coverage_matrix(report)
     with db:
         for l in ledger:

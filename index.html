@@ -276,6 +276,7 @@
           "　台北時間　·　" +
           r.events.length +
           " 組候選事件" +
+          (r.global_news ? globalSummary(r.global_news) : "") +
           (r.status === "Complete"
             ? "　·　查詢完成"
             : '<div class="warn">' +
@@ -368,7 +369,7 @@
       );
     }
     const originalLanguage = (lang) =>
-      ({ ja: "日文 · JA", ko: "韓文 · KO" })[lang] || "";
+      lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(lang) ? esc(new Intl.DisplayNames(["zh-TW"],{type:"language"}).of(lang)) : "";
     function renderAssessment(a) {
       const rel = a.relevance || {};
       const rev = a.editorial_review || {};
@@ -384,6 +385,11 @@
         "<p>" + (rev.status === "service_error" ? "覆核服務暫不可用" : "待人工覆核") + "</p>" : "";
       return concepts + exposures + review;
     }
+    function globalSummary(g) {
+      const detail=(obj)=>Object.entries(obj).map(([k,v])=>esc(k)+" "+v).join("　");
+      return "<details style='margin:12px 0'><summary>全球探索 · "+g.publishers+" 個來源名稱 · "+Object.keys(g.languages).length+" 種語言標記 · 英譯 "+g.translated+" / 待譯 "+g.pending+"</summary>"+
+      "<p>原文語言（"+g.articles+" 筆） · "+detail(g.languages)+"</p><p>各領域辨識到的公司或機構數 · "+detail(g.companies)+"</p><p>新增市場（完成 / 查詢 · 本批候選筆數） · "+(Object.entries(g.editions).map(([k,v])=>esc(k)+" "+v.complete+"/"+v.queries+" · "+v.rows).join("　")||"本批未執行")+"。查詢市場與原文語言均不代表媒體國籍。</p></details>";
+    }
     function renderArticle(a) {
       const t = a.translation || {};
       const label = originalLanguage(a.language);
@@ -393,30 +399,21 @@
         '">' +
         esc(a.publisher) +
         " ↗</a>　" +
-        dt(a.ts) + (a.provider==="GDELT" ? " · GDELT 收錄時間 · "+[a.source_country,a.source_language,a.gkg_id].filter(Boolean).map(esc).join(" · ") : "") +
+        dt(a.ts) + (a.edition ? " · 查詢市場 "+esc(a.edition) : "") + (a.provider==="GDELT" ? " · GDELT 收錄時間 · "+[a.source_country,a.source_language,a.gkg_id].filter(Boolean).map(esc).join(" · ") : "") +
         (label
           ? "　·　原文 " +
             label +
             (t.status === "translated"
-              ? " · 機器英譯"
+              ? " · 英譯"
               : t.title || t.summary
                 ? " · 部分英譯"
-                : " · 英譯未取得")
+                : a.translation ? " · 英譯未取得" : "")
           : "") +
         "<br>" +
-        esc(t.title || a.title) +
+        esc(a.display_title || "等待英譯") +
         "<p>" +
-        esc(t.summary || a.summary) +
+        esc(t.summary || (a.translation ? "" : a.summary)) +
         "</p>" +
-        (t.title || t.summary
-          ? '<details><summary>展開原文</summary><div lang="' +
-            esc(a.language) +
-            '">' +
-            esc(a.title) +
-            "<p>" +
-            esc(a.summary) +
-            "</p></div></details>"
-          : "") +
         "</article>"
       );
     }
@@ -507,6 +504,7 @@
           (page !== 5 ||
             (e.review && !["accept", "reject"].includes(c.reviews[e.id]))),
       );
+      if(page===0 && r.lead_ids) items=items.filter(e=>r.lead_ids.includes(e.id)).sort((a,b)=>r.lead_ids.indexOf(a.id)-r.lead_ids.indexOf(b.id));
       if(page===0)items=items.filter(e=>!["noise","review"].includes(e.relevance_tier))
       if (page === 3) items.sort((a, b) => b.ts - a.ts);
       if (page === 2)
@@ -515,7 +513,7 @@
           .sort((a, b) => a.entities.join().localeCompare(b.entities.join()));
       box.innerHTML =
         (page === 0
-          ? "<p>優先閱讀 · 依政策、營運風險及發布時間排序，列出前五件。標題取自來源，分類尚待核實。</p>"
+          ? "<p>優先閱讀 · 政策與營運風險優先，同級分散媒體與語言，列出前五件。標題取自來源，分類尚待核實。</p>"
           : "") +
         (page === 0 ? items.slice(0, 5) : items.slice(0, limit))
           .map(
@@ -532,7 +530,7 @@
               "　" +
               esc(e.entities.join(" · ")) +
               "</small><h2>" +
-              esc(e.translation?.title || e.title) +
+              esc(e.display_title || "等待英譯") +
               "</h2><small>" +
               e.articles.length +
               " 筆來源紀錄　" +
@@ -542,7 +540,7 @@
                 : "") +
               "　查看證據 ＋</small></summary>" +
               e.articles.map(a=>renderArticle(a)+renderAssessment(a)+(a.relevance ?
-                "<p>"+esc(a.relevance.reason)+" · "+esc([...a.relevance.title_terms,...a.relevance.organization_terms,...a.relevance.theme_terms,...a.relevance.context].join(" / "))+"</p>":"")+(a.knowledge ?
+                "<p>"+esc(a.relevance.reason)+" · "+esc([...a.relevance.title_terms,...(a.relevance.all_names||[]),...a.relevance.organization_terms,...a.relevance.theme_terms,...a.relevance.context].join(" / "))+"</p>":"")+(a.knowledge ?
                 "<small>"+esc([...a.knowledge.topics,...a.knowledge.subtypes].join(" · "))+"</small>"+
                 a.knowledge.questions.map(q=>"<p>待查證 · "+esc(q)+"</p>").join("") : "")).join("") +
               (!window.snapshot && page === 5

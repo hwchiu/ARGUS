@@ -250,7 +250,9 @@ class KnowledgeIntegration(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, patch.dict(
             os.environ, ARGUS_DB=tmp + "/db"
-        ), patch("agent.plan", return_value=[]):
+        ), patch("agent.expansion", return_value=[]), patch(
+            "agent.plan", return_value=[]
+        ):
             db = connect()
             self.addCleanup(db.close)
             urls = list(gdelt.tasks(T - DAY, T))
@@ -394,3 +396,66 @@ class IntelligenceEvaluationTests(unittest.TestCase):
         self.assertEqual(a["editorial_review"]["status"], "advisory")
         self.assertEqual(b["editorial_review"]["status"], "service_error")
         self.assertEqual(a["relevance"]["tier"], "review")
+
+
+class GlobalNewsTest(unittest.TestCase):
+    def test_editions(self):
+        from global_news import expansion
+        from acquisition import search
+        from urllib.parse import parse_qs, urlsplit
+
+        tasks = dict(expansion([], 1))
+        self.assertEqual(len(tasks), 24)
+        self.assertNotEqual(tasks, dict(expansion([], 2)))
+        self.assertGreater(len(set(t[2] for t in tasks)), 4)
+        self.assertEqual(
+            parse_qs(urlsplit(search("ASML", "nl-NL", T, T + DAY)).query)["gl"], ["NL"]
+        )
+        busy = [{"entities": ["ASML"]}]
+        self.assertFalse(any('"ASML"' in t[1] for t, _ in expansion(busy, 1)))
+
+    def test_languages(self):
+        import sqlite3
+        from translation import enrich
+
+        db = sqlite3.connect(":memory:")
+        articles = [
+            dict(row, title=t, source_language=l)
+            for t, l in [
+                ("台積電擴產", "zho"),
+                ("芯片价格下跌", "zho"),
+                ("Neue Fabrik in Dresden", "deu"),
+                ("Le marché des puces en France", "fra"),
+                ("半導体", "jpn"),
+            ]
+        ]
+        event = {"articles": articles, "title": articles[1]["title"]}
+        enrich(
+            db,
+            [event],
+            lambda text, lang: (
+                "Foreign chip production rises"
+                if lang != "fr"
+                else "Die Preise steigen weiter"
+            ),
+        )
+        self.assertEqual(
+            [a["language"] for a in articles], ["zh-Hant", "zh-CN", "de", "fr", "ja"]
+        )
+        self.assertEqual(event["display_title"], "Foreign chip production rises")
+        self.assertIsNone(articles[3]["display_title"])
+        db.close()
+
+    def test_llm(self):
+        from translation import translate
+
+        with patch.dict(
+            os.environ,
+            ARGUS_TRANSLATE_URL="https://example.test",
+            ARGUS_TRANSLATE_MODEL="test",
+        ), patch("translation.httpx.post") as post:
+            post.return_value.json.return_value = {
+                "choices": [{"message": {"content": "Chip exports rise"}}]
+            }
+            self.assertEqual(translate("반도체 수출 증가", "ko"), "Chip exports rise")
+            self.assertEqual(post.call_args.kwargs["json"]["model"], "test")

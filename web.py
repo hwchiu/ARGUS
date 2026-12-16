@@ -91,19 +91,15 @@ def report(day: str, markdown: bool = False, db=Depends(connection)):
             "### "
             + e["change"]
             + " · "
-            + (e.get("translation", {}).get("title") or e["title"]).replace("<", "&lt;")
+            + (e.get("display_title") or "等待英譯").replace("<", "&lt;")
         )
         for a in e["articles"]:
             lines.append(a["url"])
-            if a.get("language") in {"ja", "ko"}:
+            lines.append("原文語系 · " + a.get("language", "und"))
+            if a.get("translation"):
                 t = a.get("translation", {})
                 if t.get("title"):
                     lines.append("English · " + t["title"].replace("<", "&lt;"))
                 if t.get("summary"):
                     lines.append(t["summary"].replace("<", "&lt;"))
-                lines.append(
-                    a["language"].upper() + " · " + a["title"].replace("<", "&lt;")
-                )
-                if a.get("summary"):
-                    lines.append(a["summary"].replace("<", "&lt;"))
     return PlainTextResponse("\n\n".join(lines))
