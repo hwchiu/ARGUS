@@ -374,7 +374,7 @@
         '">' +
         esc(a.publisher) +
         " ↗</a>　" +
-        dt(a.ts) +
+        dt(a.ts) + (a.provider==="GDELT" ? " · GDELT 收錄時間 · "+esc(a.source_country)+" · "+esc(a.source_language) : "") +
         (label
           ? "　·　原文 " +
             label +
@@ -520,7 +520,9 @@
                 ? " · " + originalLanguage(e.language)
                 : "") +
               "　查看證據 ＋</small></summary>" +
-              e.articles.map(renderArticle).join("") +
+              e.articles.map(a=>renderArticle(a)+(a.knowledge ?
+                "<small>"+esc([...a.knowledge.topics,...a.knowledge.subtypes].join(" · "))+"</small>"+
+                a.knowledge.questions.map(q=>"<p>待查證 · "+esc(q)+"</p>").join("") : "")).join("") +
               (!window.snapshot && page === 5
                 ? "<button onclick=\"review('" +
                   e.id +

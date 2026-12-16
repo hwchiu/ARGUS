@@ -1,29 +1,338 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "records": [
     {
-      "id": "tech.euv", "type": "technology", "name": "Extreme ultraviolet lithography",
-      "aliases": {"en": ["EUV lithography"], "zh": ["極紫外光微影"], "ja": ["EUV露光"], "ko": ["극자외선 노광"]},
-      "categories": ["Equipment"], "source": "https://www.asml.com/en/products/euv-lithography-systems", "checked_at": "2026-12-16"
+      "id": "tech.euv",
+      "type": "technology",
+      "name": "Extreme ultraviolet lithography",
+      "aliases": {
+        "en": [
+          "EUV lithography"
+        ],
+        "zh": [
+          "極紫外光微影"
+        ],
+        "ja": [
+          "EUV露光"
+        ],
+        "ko": [
+          "극자외선 노광"
+        ]
+      },
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/products/euv-lithography-systems",
+      "checked_at": "2026-12-16"
     },
     {
-      "id": "regulator.us.bis", "type": "government", "name": "Bureau of Industry and Security",
-      "aliases": {"en": ["BIS"], "zh": ["美國工業暨安全局"]},
-      "categories": ["Government"], "source": "https://www.bis.gov/regulations/ear/744", "checked_at": "2026-12-16"
+      "id": "regulator.us.bis",
+      "type": "government",
+      "name": "Bureau of Industry and Security",
+      "aliases": {
+        "en": [
+          "BIS"
+        ],
+        "zh": [
+          "美國工業暨安全局"
+        ]
+      },
+      "categories": [
+        "Government"
+      ],
+      "source": "https://www.bis.gov/regulations/ear/744",
+      "checked_at": "2026-12-16"
     },
     {
-      "id": "policy.us.ear.744.23", "type": "policy", "name": "EAR § 744.23 semiconductor end-use controls",
-      "aliases": {"en": ["744.23", "semiconductor manufacturing equipment end use controls"]},
-      "categories": ["Government", "Equipment"], "source": "https://www.bis.gov/regulations/ear/744", "checked_at": "2026-12-16"
+      "id": "policy.us.ear.744.23",
+      "type": "policy",
+      "name": "EAR § 744.23 semiconductor end-use controls",
+      "aliases": {
+        "en": [
+          "744.23",
+          "semiconductor manufacturing equipment end use controls"
+        ]
+      },
+      "categories": [
+        "Government",
+        "Equipment"
+      ],
+      "source": "https://www.bis.gov/regulations/ear/744",
+      "checked_at": "2026-12-16"
     },
     {
-      "id": "product.asml.euv-systems", "type": "product", "name": "ASML EUV lithography systems",
-      "aliases": {"en": ["NXE", "EXE", "High NA EUV"]},
-      "categories": ["Equipment"], "source": "https://www.asml.com/en/products/euv-lithography-systems", "checked_at": "2026-12-16"
+      "id": "product.asml.euv-systems",
+      "type": "product",
+      "name": "ASML EUV lithography systems",
+      "aliases": {
+        "en": [
+          "NXE",
+          "EXE",
+          "High NA EUV"
+        ]
+      },
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/products/euv-lithography-systems",
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.cowos",
+      "type": "technology",
+      "name": "CoWoS",
+      "categories": [
+        "Packaging"
+      ],
+      "source": "https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI",
+      "aliases": {
+        "en": [
+          "CoWoS"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.tsmc-soic",
+      "type": "technology",
+      "name": "TSMC-SoIC",
+      "categories": [
+        "Packaging"
+      ],
+      "source": "https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI",
+      "aliases": {
+        "en": [
+          "SoIC"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.tsmc-3dfabric",
+      "type": "technology",
+      "name": "TSMC 3DFabric",
+      "categories": [
+        "Packaging"
+      ],
+      "source": "https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI",
+      "aliases": {
+        "en": [
+          "TSMC 3DFabric"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.3d-stacking",
+      "type": "technology",
+      "name": "3D stacking",
+      "categories": [
+        "Packaging"
+      ],
+      "source": "https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI",
+      "aliases": {
+        "en": [
+          "3D stacking"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.chiplet",
+      "type": "technology",
+      "name": "chiplet",
+      "categories": [
+        "Packaging"
+      ],
+      "source": "https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI",
+      "aliases": {
+        "en": [
+          "chiplet"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.duv",
+      "type": "technology",
+      "name": "Deep ultraviolet lithography",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "DUV"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.arf",
+      "type": "technology",
+      "name": "ArF immersion",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "ArF"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.krf",
+      "type": "technology",
+      "name": "KrF dry lithography",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "KrF"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "product.nxt-2150i",
+      "type": "product",
+      "name": "TWINSCAN NXT:2150i",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "NXT:2150i"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "product.nxt-2050i",
+      "type": "product",
+      "name": "TWINSCAN NXT:2050i",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "NXT:2050i"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "product.xt-1060k",
+      "type": "product",
+      "name": "TWINSCAN XT:1060K",
+      "categories": [
+        "Equipment"
+      ],
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "aliases": {
+        "en": [
+          "XT:1060K"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.hbm3e",
+      "type": "technology",
+      "name": "HBM3E",
+      "categories": [
+        "Memory"
+      ],
+      "source": "https://news.samsung.com/tw/三星電子公布2025年第三季營運績效",
+      "aliases": {
+        "en": [
+          "HBM3E"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.hbm4",
+      "type": "technology",
+      "name": "HBM4",
+      "categories": [
+        "Memory"
+      ],
+      "source": "https://news.samsung.com/tw/三星電子公布2025年第三季營運績效",
+      "aliases": {
+        "en": [
+          "HBM4"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.ddr5",
+      "type": "technology",
+      "name": "DDR5",
+      "categories": [
+        "Memory"
+      ],
+      "source": "https://news.samsung.com/tw/三星電子公布2025年第三季營運績效",
+      "aliases": {
+        "en": [
+          "DDR5"
+        ]
+      },
+      "checked_at": "2026-12-16"
+    },
+    {
+      "id": "technology.gddr7",
+      "type": "technology",
+      "name": "GDDR7",
+      "categories": [
+        "Memory"
+      ],
+      "source": "https://news.samsung.com/tw/三星電子公布2025年第三季營運績效",
+      "aliases": {
+        "en": [
+          "GDDR7"
+        ]
+      },
+      "checked_at": "2026-12-16"
     }
   ],
   "relations": [
-    {"from": "regulator.us.bis", "predicate": "issues", "to": "policy.us.ear.744.23", "source": "https://www.bis.gov/regulations/ear/744"},
-    {"from": "product.asml.euv-systems", "predicate": "uses", "to": "tech.euv", "source": "https://www.asml.com/en/products/euv-lithography-systems"}
+    {
+      "from": "regulator.us.bis",
+      "predicate": "issues",
+      "to": "policy.us.ear.744.23",
+      "source": "https://www.bis.gov/regulations/ear/744"
+    },
+    {
+      "from": "product.asml.euv-systems",
+      "predicate": "uses",
+      "to": "tech.euv",
+      "source": "https://www.asml.com/en/products/euv-lithography-systems"
+    },
+    {
+      "predicate": "uses",
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "to": "technology.arf",
+      "from": "product.nxt-2150i"
+    },
+    {
+      "predicate": "uses",
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "to": "technology.arf",
+      "from": "product.nxt-2050i"
+    },
+    {
+      "predicate": "uses",
+      "source": "https://www.asml.com/en/en/products/duv-lithography-systems",
+      "to": "technology.krf",
+      "from": "product.xt-1060k"
+    }
   ]
 }

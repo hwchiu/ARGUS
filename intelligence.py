@@ -1,6 +1,7 @@
 import re, hashlib, json
 from rapidfuzz import fuzz
 from domain import classify, events
+from taxonomy import annotate
 
 
 def key(value):
@@ -60,6 +61,7 @@ def merge(history, rows, start):
                 event.update(review=True, conflict=True)
             if re.search("更正|correction|corrected", title, re.I):
                 event.update(change="CORRECTED", review=True)
+        r["knowledge"] = annotate(title)
         event["articles"].append(r)
         changes[event["id"]] = event
         byurl[r["url"]] = event

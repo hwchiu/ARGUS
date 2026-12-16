@@ -1,5 +1,6 @@
 import json, re, unicodedata
 from pathlib import Path
+from taxonomy import subtype_rules, topics
 
 base = Path(__file__).parent / "domains/semiconductor"
 events = json.loads((base / "events.json").read_text())
@@ -43,6 +44,18 @@ def classify(title):
     title = unicodedata.normalize("NFKC", title)
     entities = sorted({c for p, c in lookup if p.search(title)})
     hits = {k: a for p, k, a in rules if p.search(title)}
+    for rule, row in subtype_rules:
+        if match := rule.search(title):
+            hits.setdefault(row["category"], match.group())
+    for rule, row in topics:
+        if match := rule.search(title):
+            if row["type"] in {"technology", "product", "policy"}:
+                hits.setdefault(
+                    {"technology": "技術", "product": "產品", "policy": "政策與管制"}[
+                        row["type"]
+                    ],
+                    match.group(),
+                )
     return entities, hits
 
 

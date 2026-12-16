@@ -50,3 +50,11 @@ Japanese and Korean titles and available feed excerpts receive machine English t
 The daily Coverage Matrix groups recorded Source, Entity and Research tasks by domain. Broad discovery appears under the matching domain. Counts refer to tasks, and checked with zero results means only that the query returned nothing. Source failures and unresolved government or export-control tasks are prioritized as critical gaps. Research hits do not clear a primary collection failure. Legacy reports build the matrix from their recorded ledger at read time.
 
 Run `python knowledge_audit.py` to inspect progress against the proposed v1 inventory. The curated registry can be inspected under Domain Knowledge. A source-backed entry in the registry does not enable a live source or change classifier behavior by itself.
+
+## Knowledge 0.2 and GDELT DOC
+
+The daily plan now includes category-specific alias searches. Each new article receives matched registry IDs, subtype IDs, version and review prompts. Prompts are hypotheses. Review counts separately from verified impact rules. Historical reports retain the classifications produced at collection time.
+
+Set ARGUS_GDELT=1 on the batch worker to add the optional DOC ArtList query. In Compose, use docker compose run --rm -e ARGUS_GDELT=1 agent. GDELT timestamps represent observation time. Check the ledger for provider errors, truncation and request budget limits. A fallback query does not clear the original gap. DOC search is separate from GKG enrichment and CAMEO event coding.
+
+Validation on 2026-12-16 used 1,792 historical event titles. Rule hits increased from 486 to 550. No ground truth was used. The live DOC endpoint returned HTTP 503 from the test environment. Parser and saturation tests use fixtures. See [DOC parameters](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) and [GDELT data](https://www.gdeltproject.org/data.html).

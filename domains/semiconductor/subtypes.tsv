@@ -1,0 +1,61 @@
+category	id	terms	review_question
+政策與管制	export_control	export controls|export control|出口管制|輸出規制|수출 규제	哪些產品與目的地可能需要許可？
+政策與管制	tariff	tariffs|tariff|關稅|関税|관세	哪些進口成本可能變動？
+政策與管制	subsidy	subsidy|subsidies|補貼|補助金|보조금	補助條件會影響哪座廠的投資？
+政策與管制	sanction	sanctions|entity list|實體清單|制裁	哪些交易對手需要覆核？
+政策與管制	policy_effective	takes effect|生效|施行日|시행일	新規生效日與過渡期為何？
+政策與管制	policy_amendment	amends rules|修訂法規|規制改正|규정 개정	哪些既有許可受到影響？
+政策與管制	policy_repeal	repeals rule|撤銷禁令|規制撤廃|규제 폐지	哪些限制已解除？
+政策與管制	policy_proposal	proposed rule|法規草案|規制案|규제안	何時截止意見徵詢？
+營運風險	quake	earthquake|地震|지진	震區附近廠區是否停機？
+營運風險	blackout	power outage|停電|정전	復電後是否需要重新驗證產線？
+營運風險	fire	factory fire|fab fire|火災|화재	受損廠房有哪些替代產能？
+營運風險	water	water shortage|缺水|水不足|용수 부족	用水限制是否涵蓋晶圓廠？
+財務	revenue	revenue|營收|売上高|매출	成長來自單價或出貨量？
+財務	earnings	earnings|財報|決算|실적	實際獲利與先前預期差距多少？
+財務	margin	gross margin|毛利率|粗利益率	毛利率是否受到折舊影響？
+財務	guidance	guidance|財測|業績予想	財測涵蓋哪一季？
+投資	capex	capex|capital expenditure|資本支出|設備投資|설비투자	新增預算將用在哪些設備？
+投資	fab_build	new fab|建廠|新工場|공장 신설	何時開始裝機？
+投資	expansion	capacity expansion|擴產|増産|증설	新增產能將投入哪些產品？
+投資	investment_cut	cuts investment|削減投資|投資縮小	哪些專案可能延後？
+製造	yield	yield rate|良率|歩留まり|수율	良率會否影響有效產能？
+製造	mass_production	mass production|量產|量産|양산	何時開始對客戶出貨？
+製造	ramp	ramp-up|產能爬坡|생산 확대	爬坡速度能否滿足訂單？
+製造	delay	production delay|延後投產|生産遅延	哪些交期需要調整？
+技術	stacking	3D stacking|晶片堆疊|積層技術
+技術	packaging	advanced packaging|先進封裝|先端パッケージ|첨단 패키징
+技術	lithography	lithography|微影|露光|노광
+技術	transistor	gate-all-around|GAA|環繞閘極
+產品	launch	launches|推出|発売|출시
+產品	sample	sampling|送樣|サンプル出荷
+產品	qualification	qualification|通過驗證|認証取得
+產品	end_of_life	end of life|停止供貨|生産終了
+供應鏈	shortage	shortage|缺貨|品不足|공급 부족	供應缺口有多大？
+供應鏈	inventory	inventory|庫存|在庫|재고	庫存週轉天數是否上升？
+供應鏈	order	new orders|訂單|受注|수주	訂單是否已有交付時程？
+供應鏈	supplier_change	switches suppliers|更換供應商|調達先変更	新供應商通過認證了嗎？
+市場	price_hike	price hike|漲價|値上げ|가격 인상	哪些合約可能重新議價？
+市場	price_drop	price drop|降價|値下げ|가격 인하	跌價會否影響庫存評價？
+市場	demand	demand|需求|需要動向|수요
+市場	share	market share|市占|市場シェア|점유율
+合作	licensing	licensing|授權協議|ライセンス契約
+合作	joint_venture	joint venture|合資|合弁|합작
+合作	alliance	partnership|策略聯盟|業務提携
+合作	collaboration	collaboration|共同開發|共同開発|공동 개발
+企業策略	merger	merger|合併|合併契約
+企業策略	acquisition	acquires|acquisition|收購|買収|인수
+企業策略	restructuring	restructuring|重組|事業再編
+企業策略	layoff	layoffs|裁員|人員削減|감원
+地緣政治	trade_war	trade war|貿易戰|貿易戦争
+地緣政治	retaliation	retaliatory|報復措施|対抗措置
+地緣政治	blockade	blockade|海運封鎖|海上封鎖
+地緣政治	tension	geopolitical tensions|地緣緊張|地政学リスク
+法律	patent	patent infringement|專利侵權|特許侵害
+法律	antitrust	antitrust|反壟斷|独占禁止
+法律	lawsuit	lawsuit|訴訟|소송
+法律	settlement	legal settlement|訴訟和解|和解成立
+研發	research_center	research center|研發中心|研究拠点
+研發	breakthrough	breakthrough|技術突破|技術革新
+研發	prototype	prototype|原型機|試作機
+研發	standard	industry standard|產業標準|業界標準

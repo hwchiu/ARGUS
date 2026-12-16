@@ -90,7 +90,7 @@ def daily(db, end=None, collector=collect, tasks=None):
         repair = (
             "gap",
             q + " chip" if l["lang"] != "zh" else q + " 晶片",
-            l["lang"] or "en",
+            "en" if l["lang"] == "gdelt" else (l["lang"] or "en"),
         )
         repairs.append(repair)
         domains[repair] = l["domain"]

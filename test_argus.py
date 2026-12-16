@@ -196,3 +196,42 @@ class LanguageAndCoverageTests(unittest.TestCase):
         self.assertEqual(matrix["rows"][0]["entity"][0]["status"], "no_results")
         self.assertEqual(matrix["rows"][0]["source"][0]["status"], "source_error")
         self.assertEqual(matrix["rows"][0]["broad"][0]["status"], "pending")
+
+
+class KnowledgeIntegration(unittest.TestCase):
+    def test_registry(self):
+        from knowledge_audit import audit
+        from taxonomy import annotate, searches
+
+        self.assertFalse(audit()["errors"])
+        self.assertTrue(any("HBM4" in q for (_, q, _), _ in searches()))
+        data = annotate("HBM4 mass production")
+        self.assertIn("technology.hbm4", data["topics"])
+        self.assertIn("mass_production", data["subtypes"])
+        self.assertTrue(data["questions"])
+        self.assertIn("製造", classify("メモリ量産")[1])
+        self.assertIn("製造", classify("메모리 양산")[1])
+
+    def test_gdelt(self):
+        task = ("broad", "semiconductor", "gdelt")
+        doc = dict(
+            title="HBM4",
+            domain="example.org",
+            url="https://example.org/story",
+            sourcecountry="Japan",
+            language="Japanese",
+            seendate="20261215T010000Z",
+        )
+        rows, issues, _ = collect(
+            task, 1797292800, 1797379200, lambda url: json.dumps({"articles": [doc]})
+        )
+        self.assertFalse(issues)
+        self.assertEqual(rows[0]["time_basis"], "gdelt_seen")
+        self.assertEqual(rows[0]["source_country"], "Japan")
+        self.assertTrue(collect(task, T - DAY, T, lambda url: b"bad response")[1])
+        self.assertIn(
+            "result cap",
+            collect(
+                task, T - DAY, T, lambda url: json.dumps({"articles": [doc] * 250})
+            )[1],
+        )
