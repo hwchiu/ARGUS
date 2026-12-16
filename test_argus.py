@@ -293,3 +293,44 @@ class RelevanceTests(unittest.TestCase):
             route("Market update", "", "SEMICONDUCTOR,200")["tier"], "review"
         )
         self.assertIsNone(route("City festival", "", "SOC_TECHNOLOGYSECTOR,1"))
+
+
+class AliasIntegrationTests(unittest.TestCase):
+    def test_glossary_context_controls_entities(self):
+        self.assertNotIn("UMC", classify("Memorial UMC church")[0])
+        self.assertNotIn("UMC", classify("UMC announces results")[0])
+        self.assertIn("UMC", classify("UMC expands wafer production")[0])
+
+    def test_service_and_fallback(self):
+        import httpx
+        from alias_service import resolution
+
+        title = "UMC announces results"
+        with patch.dict(
+            os.environ, ARGUS_ALIAS_SERVICE_URL="https://example.org/resolve"
+        ):
+            for body, expected in [
+                (
+                    {"matches": [{"alias": "UMC", "canonical_name": "UMC"}]},
+                    (["UMC"], "graph_rag"),
+                ),
+                ({"matches": []}, ([], "local_fallback_miss")),
+                (
+                    {"matches": [{"alias": "UMC", "canonical_name": "private-id"}]},
+                    ([], "local_fallback_error"),
+                ),
+            ]:
+                transport = httpx.MockTransport(
+                    lambda req: httpx.Response(200, json=body)
+                )
+                with httpx.Client(transport=transport) as client:
+                    self.assertEqual(resolution(title, client), expected)
+                    self.assertEqual(resolution("UMC church", client), ([], None))
+            with httpx.Client(
+                transport=httpx.MockTransport(lambda req: httpx.Response(503))
+            ) as client:
+                self.assertEqual(
+                    resolution(title, client), ([], "local_fallback_error")
+                )
+        with patch.dict(os.environ, ARGUS_ALIAS_SERVICE_URL=""):
+            self.assertEqual(resolution(title, None), ([], "local_fallback_disabled"))

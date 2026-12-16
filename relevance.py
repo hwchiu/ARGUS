@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from domain import groups
+from glossary import sense
 from taxonomy import knowledge, subtypes
 
 
@@ -119,10 +120,6 @@ policy = compile_terms(
         "CHIPS Act",
     ]
 )
-off_topic = re.compile(
-    r"\b(church|methodist|potato chips|poker chips|fish and chips|chocolate chips)\b",
-    re.I,
-)
 sector_theme = re.compile(r"SEMICONDUCTOR|MICROCHIP", re.I)
 
 
@@ -144,7 +141,18 @@ def route(title, organizations, themes):
     if not (technical or brands or weak or mentioned or policy_terms or labels):
         return None
     context = hits(business, title)
-    if off_topic.search(title) and not technical and not policy_terms:
+    senses = {
+        term: sense(term, title) for term in set(technical + brands + weak + mentioned)
+    }
+    rejected = [term for term, status in senses.items() if status == "other"]
+    technical = [term for term in technical if senses[term] != "other"]
+    brands = [term for term in brands if senses[term] in {"unlisted", "industry"}]
+    weak = [term for term in weak if senses[term] != "other"]
+    if (
+        rejected
+        and not (technical or brands or weak or policy_terms or labels)
+        and all(senses[term] == "other" for term in mentioned)
+    ):
         tier, reason = "noise", "同名或非產業語境"
     elif (
         technical
@@ -160,6 +168,9 @@ def route(title, organizations, themes):
         )
     return dict(
         tier=tier,
+        glossary={
+            term: status for term, status in senses.items() if status != "unlisted"
+        },
         reason=reason,
         title_terms=technical + brands + weak + policy_terms,
         organization_terms=mentioned,

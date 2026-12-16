@@ -1,4 +1,6 @@
 import re, hashlib, json
+import httpx
+from alias_service import resolution
 from rapidfuzz import fuzz
 from domain import classify, events
 from taxonomy import annotate
@@ -13,7 +15,14 @@ def words(s):
 
 
 def merge(history, rows, start):
+    with httpx.Client(timeout=2.0) as client:
+        return merge_with_aliases(history, rows, start, client)
+
+
+def merge_with_aliases(history, rows, start, client):
     changes = {}
+    alias_calls = 0
+    alias_available = True
     byurl = {r["url"]: e for e in history for r in e["articles"]}
     for r in sorted(rows, key=lambda a: a["ts"]):
         title = r["title"].removesuffix(" - " + r["publisher"])
@@ -27,6 +36,16 @@ def merge(history, rows, start):
             for a in event["articles"]
         ):
             continue
+        resolved, provenance = resolution(
+            title, client, alias_available and alias_calls < 30
+        )
+        if provenance in {"graph_rag", "local_fallback_miss", "local_fallback_error"}:
+            alias_calls += 1
+        if provenance == "local_fallback_error":
+            alias_available = False
+        if provenance:
+            r = dict(r, alias_resolution=provenance)
+            entities = sorted(set(entities + resolved))
         if not event:
             event = next(
                 (

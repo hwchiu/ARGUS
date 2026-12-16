@@ -1,5 +1,6 @@
 import json, re, unicodedata
 from pathlib import Path
+from glossary import sense
 from taxonomy import subtype_rules, topics
 
 base = Path(__file__).parent / "domains/semiconductor"
@@ -36,13 +37,23 @@ def pattern(a):
     )
 
 
-lookup = [(pattern(a), c) for a, c in aliases.items()]
+lookup = [(pattern(a), a, c) for a, c in aliases.items()]
 rules = [(pattern(a), k, a) for k, v in events.items() for a in v]
 
 
+def normalize(title):
+    return unicodedata.normalize("NFKC", title)
+
+
 def classify(title):
-    title = unicodedata.normalize("NFKC", title)
-    entities = sorted({c for p, c in lookup if p.search(title)})
+    title = normalize(title)
+    entities = sorted(
+        {
+            c
+            for p, alias, c in lookup
+            if p.search(title) and sense(alias, title) in {"unlisted", "industry"}
+        }
+    )
     hits = {k: a for p, k, a in rules if p.search(title)}
     for rule, row in subtype_rules:
         if match := rule.search(title):

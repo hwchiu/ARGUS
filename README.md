@@ -60,3 +60,34 @@ The default morning run downloads both standard and translated GKG ZIP archives 
 The reader checks archive name, ZIP CRC on full read, 27 columns and slot timestamp. It filters PAGE_TITLE and V2Organizations against semiconductor terms and records the GKG ID, source language when supplied, themes, organizations and archive URL. The timestamp is GDELT observation time. Archive bytes are temporary. Only matches, batch checkpoints and coverage metadata are retained.
 
 A missing or corrupt file stays in raw_retry until a future morning run succeeds. Rows without usable titles or web links count as quality gaps and are excluded. A parsed file with these gaps is marked Partial and is not repeatedly downloaded. Review the GKG counters and individual ledger rows before interpreting the daily report. File counts include both streams and any recovery files. Full-day throughput and event recall require separate measurement.
+
+## Alias glossary and optional Graph RAG service
+
+Maintain ambiguous terms and context phrases in `domains/semiconductor/glossary.json`.
+The glossary is shared by GKG relevance and company classification. Positive
+context can resolve a listed alias. Negative context suppresses the alias.
+Conflicting or missing context leaves it unresolved. Unlisted aliases continue
+to resolve through the local Company Master. This approach is suitable for
+known ambiguities such as UMC and BESI. New senses and headlines without enough
+context still need review.
+
+Set `ARGUS_ALIAS_SERVICE_URL` on the agent to the internal Graph RAG HTTP
+endpoint. Pass it to the worker environment with `docker compose run --rm -e
+ARGUS_ALIAS_SERVICE_URL -e ARGUS_ALIAS_SERVICE_TOKEN agent` when using Compose.
+`ARGUS_ALIAS_SERVICE_TOKEN` is optional and sent as a Bearer token. Do not commit
+the endpoint credentials.
+
+The agent POSTs the public headline and unresolved glossary aliases, for example
+`{"title":"UMC announces results","aliases":["UMC"]}`. The adapter should reply
+with `{"matches":[{"alias":"UMC","canonical_name":"UMC"}]}` or
+`{"matches":[]}` for insufficient evidence. Return public Company Master names.
+ARGUS validates that each returned alias/name pair matches its local public
+registry. Internal IDs and arbitrary service response fields are not persisted.
+
+With no URL configured, the agent runs locally. Misses, invalid responses and
+HTTP errors retain the local decision. Local negative matches are not sent.
+Each request has a two-second HTTP timeout and a run allows up to 30 calls.
+The first service error suspends remote calls for that run. Report evidence
+records the resolution provider or fallback status in `alias_resolution`.
+The HTTP contract is ready for an adapter to the existing Graph RAG service.
+Live service compatibility requires verification when an endpoint is supplied.

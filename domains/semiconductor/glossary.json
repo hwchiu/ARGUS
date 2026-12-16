@@ -1,0 +1,9 @@
+{
+  "UMC": {"positive": ["semiconductor", "wafer", "foundry", "fab", "mass production", "聯電", "晶圓"], "negative": ["church", "methodist", "congregation"]},
+  "BESI": {"positive": ["semiconductor", "chip packaging", "hybrid bonding", "die attach", "封裝"], "negative": ["manusia besi"]},
+  "Arm": {"positive": ["semiconductor", "chip", "CPU", "processor", "licensing", "安謀"], "negative": ["broken arm", "left arm", "right arm"]},
+  "KLA": {"positive": ["semiconductor", "wafer", "metrology", "inspection"], "negative": ["Kosovo Liberation Army"]},
+  "Intel": {"positive": ["semiconductor", "fab", "foundry", "chip", "processor", "英特爾"], "negative": ["military intel", "police intel"]},
+  "DRAM": {"positive": [], "negative": ["whisky", "whiskey", "scotch"]},
+  "chips": {"positive": [], "negative": ["potato chips", "poker chips", "fish and chips", "chocolate chips"]}
+}
