@@ -271,3 +271,25 @@ class KnowledgeIntegration(unittest.TestCase):
                 self.assertEqual(ok.call_count, 193)
                 self.assertEqual(r["status"], "Complete")
                 self.assertFalse(list(db.execute("select * from raw_retry")))
+
+
+class RelevanceTests(unittest.TestCase):
+    def test_context_and_ambiguity(self):
+        from relevance import route
+
+        self.assertEqual(route("Memorial UMC church", "", "")["tier"], "noise")
+        self.assertEqual(route("UMC expands wafer capacity", "", "")["tier"], "direct")
+        self.assertEqual(route("UMC mass production", "", "")["tier"], "direct")
+        self.assertEqual(route("G20 summit", "Nvidia,42", "")["tier"], "review")
+        self.assertIsNone(route("O dramă spaniolă", "", ""))
+
+    def test_recall(self):
+        from relevance import route
+
+        self.assertEqual(route("輝達資料中心", "", "")["tier"], "direct")
+        self.assertEqual(route("Intel new fab", "", "")["tier"], "direct")
+        self.assertEqual(route("出口管制公告", "", "")["tier"], "review")
+        self.assertEqual(
+            route("Market update", "", "SEMICONDUCTOR,200")["tier"], "review"
+        )
+        self.assertIsNone(route("City festival", "", "SOC_TECHNOLOGYSECTOR,1"))

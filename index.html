@@ -492,6 +492,7 @@
           (page !== 5 ||
             (e.review && !["accept", "reject"].includes(c.reviews[e.id]))),
       );
+      if(page===0)items=items.filter(e=>!["noise","review"].includes(e.relevance_tier))
       if (page === 3) items.sort((a, b) => b.ts - a.ts);
       if (page === 2)
         items = items
@@ -510,6 +511,7 @@
               esc(e.category) +
               "</b>　" +
               e.change +
+              ({direct:" · 產業線索",review:" · 待覆核",noise:" · 疑似誤收"}[e.relevance_tier]||"") +
               "　" +
               dt(e.ts) +
               "　" +
@@ -524,7 +526,8 @@
                 ? " · " + originalLanguage(e.language)
                 : "") +
               "　查看證據 ＋</small></summary>" +
-              e.articles.map(a=>renderArticle(a)+(a.knowledge ?
+              e.articles.map(a=>renderArticle(a)+(a.relevance ?
+                "<p>"+esc(a.relevance.reason)+" · "+esc([...a.relevance.title_terms,...a.relevance.organization_terms,...a.relevance.theme_terms,...a.relevance.context].join(" / "))+"</p>":"")+(a.knowledge ?
                 "<small>"+esc([...a.knowledge.topics,...a.knowledge.subtypes].join(" · "))+"</small>"+
                 a.knowledge.questions.map(q=>"<p>待查證 · "+esc(q)+"</p>").join("") : "")).join("") +
               (!window.snapshot && page === 5

@@ -9,59 +9,13 @@ from tempfile import SpooledTemporaryFile
 from urllib.parse import urlsplit
 
 import httpx
-from domain import groups
-from taxonomy import knowledge
+from relevance import route
 
 BASE = "https://data.gdeltproject.org/gdeltv2/"
 STEP = 900
 RAW = "gkg"
 TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>")
 LANG = re.compile(r"srclc:([a-z]{3})")
-# Short and diversified company names need independent semiconductor context.
-TERMS = [
-    "semiconductor",
-    "semiconductors",
-    "chipmaker",
-    "chipmakers",
-    "chipmaking",
-    "chips",
-    "foundry",
-    "wafer",
-    "wafers",
-    "DRAM",
-    "NAND",
-    "HBM",
-    "EUV",
-    "半導體",
-    "半导体",
-    "半導体",
-    "晶片",
-    "芯片",
-    "반도체",
-    "메모리칩",
-]
-for category, names in groups.items():
-    if category not in {"Cloud", "EndMarkets", "Government", "Infrastructure"}:
-        TERMS.extend(
-            alias
-            for name in names
-            for alias in name.split("/")
-            if len(alias) >= 3 and alias != "Intel"
-        )
-for record in knowledge["records"]:
-    if record["type"] in {"product", "technology"}:
-        TERMS.extend([record["name"], *record["aliases"].get("en", [])])
-MATCH = re.compile(
-    "|".join(
-        (
-            r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])"
-            if term.isascii()
-            else re.escape(term)
-        )
-        for term in sorted(set(TERMS))
-    ),
-    re.I,
-)
 
 
 def tasks(start, end):
@@ -102,12 +56,14 @@ def parse(stream, url):
                 if not headline:
                     skipped += 1
                     continue
-                if not MATCH.search(headline + " " + orgs):
+                decision = route(headline, orgs, fields[7].decode(errors="replace"))
+                if not decision:
                     continue
                 lang = LANG.search(fields[25].decode(errors="replace"))
                 rows.append(
                     dict(
                         title=headline,
+                        relevance=decision,
                         url=link,
                         publisher=fields[3].decode(errors="replace")
                         or urlsplit(link).hostname,

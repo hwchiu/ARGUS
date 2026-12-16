@@ -63,6 +63,14 @@ def merge(history, rows, start):
                 event.update(change="CORRECTED", review=True)
         r["knowledge"] = annotate(title)
         event["articles"].append(r)
+        if r.get("relevance", {}).get("tier") == "review":
+            event["review"] = True
+        tiers = {
+            a.get("relevance", {}).get("tier", "unrated") for a in event["articles"]
+        }
+        event["relevance_tier"] = next(
+            t for t in ("direct", "unrated", "review", "noise") if t in tiers
+        )
         changes[event["id"]] = event
         byurl[r["url"]] = event
     return sorted(
