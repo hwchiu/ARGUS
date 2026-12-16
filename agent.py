@@ -1,4 +1,5 @@
 import gdelt
+from editorial_review import review_articles
 import json, sqlite3, os, time, sys, signal
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -109,6 +110,7 @@ def daily(db, end=None, collector=collect, tasks=None):
         domains[repair] = l["domain"]
     execute(list(dict.fromkeys(repairs)))
     history = [json.loads(v) for v, in db.execute("select body from events")]
+    review_articles(rows)
     changed = merge(history, rows, prior)
     if not ledger or not all(e["articles"] for e in changed):
         raise ValueError("invalid batch")

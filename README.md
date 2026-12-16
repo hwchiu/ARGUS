@@ -113,3 +113,24 @@ F10 covers indirect impact discovery. Its inputs include a verified mapping
 from places and infrastructure to facilities and operators, plus event
 patterns such as earthquakes and power outages. F07 and F08 prepare filtering
 and evidence handling for that work.
+
+## F09–F12 intelligence validation
+
+- F09 maps Chinese, Japanese, Korean and English phrases into shared industry
+  concepts. Concept similarity can recover candidates into review without an
+  external model. The initial vocabulary is curated and requires expansion.
+- F10 matches operational hazards with known locations from the headline or
+  GKG location field. The seed graph links Kumamoto and Kikuyo to JASM using a
+  public TSMC source. Results are flagged as potential exposure. Neither the
+  location match nor the facility relationship verifies a production outage.
+- F11 preserves all review candidates. Set ARGUS_REVIEW_URL to a compatible
+  chat completions endpoint, ARGUS_REVIEW_MODEL to the model name and optionally
+  ARGUS_REVIEW_TOKEN_LLM to its token. Compose users can pass these with -e.
+  Only public headlines are sent, up to 12 unique headlines per batch.
+  Suggestions require an exact quote, stay advisory and never hide a candidate.
+  With no endpoint the review state is pending. An error stops remote review
+  for that run and leaves remaining candidates pending.
+- F12 runs with `python evaluate_relevance.py`. The checked-in headline labels
+  cover expected routing, cross-language concepts, geographic false matches
+  and ambiguity. Treat these as regression cases. Production precision and
+  recall require a larger independently labeled holdout sampled from GKG.

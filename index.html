@@ -369,6 +369,21 @@
     }
     const originalLanguage = (lang) =>
       ({ ja: "日文 · JA", ko: "韓文 · KO" })[lang] || "";
+    function renderAssessment(a) {
+      const rel = a.relevance || {};
+      const rev = a.editorial_review || {};
+      const concepts = rel.semantic_score ? "<p>跨語言概念 · " +
+        esc(rel.semantic_concepts.join(" / ")) + "</p>" : "";
+      const exposures = (rel.potential_exposure || []).map(x =>
+        "<p>潛在暴露 · " + esc(x.facility) + " · " + esc(x.operator) + " · " +
+        esc(x.places.join(" / ")) + " · " + esc(x.hazards.join(" / ")) +
+        '　<a href="' + esc(x.source) + '" target="_blank" rel="noopener noreferrer">查閱廠區來源 ↗</a></p>'
+      ).join("");
+      const review = rev.status === "advisory" ? "<p>AI 覆核建議 · " + esc(rev.decision) +
+        " · " + esc(rev.quote) + "</p>" : rev.status ?
+        "<p>" + (rev.status === "service_error" ? "覆核服務暫不可用" : "待人工覆核") + "</p>" : "";
+      return concepts + exposures + review;
+    }
     function renderArticle(a) {
       const t = a.translation || {};
       const label = originalLanguage(a.language);
@@ -526,7 +541,7 @@
                 ? " · " + originalLanguage(e.language)
                 : "") +
               "　查看證據 ＋</small></summary>" +
-              e.articles.map(a=>renderArticle(a)+(a.relevance ?
+              e.articles.map(a=>renderArticle(a)+renderAssessment(a)+(a.relevance ?
                 "<p>"+esc(a.relevance.reason)+" · "+esc([...a.relevance.title_terms,...a.relevance.organization_terms,...a.relevance.theme_terms,...a.relevance.context].join(" / "))+"</p>":"")+(a.knowledge ?
                 "<small>"+esc([...a.knowledge.topics,...a.knowledge.subtypes].join(" · "))+"</small>"+
                 a.knowledge.questions.map(q=>"<p>待查證 · "+esc(q)+"</p>").join("") : "")).join("") +

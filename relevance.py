@@ -4,6 +4,7 @@ import re
 import unicodedata
 from domain import groups
 from glossary import sense
+from impact import signals
 from taxonomy import knowledge, subtypes
 
 
@@ -54,7 +55,7 @@ def hits(rule, text):
     return sorted(set(rule.findall(text)))
 
 
-def route(title, organizations, themes):
+def route(title, organizations, themes, locations=""):
     title = unicodedata.normalize("NFKC", title)
     organizations = unicodedata.normalize("NFKC", organizations)
     technical = hits(technologies, title)
@@ -69,7 +70,17 @@ def route(title, organizations, themes):
     labels = sorted(
         {x.split(",")[0] for x in themes.split(";") if sector_theme.search(x)}
     )
-    if not (technical or brands or weak or mentioned or policy_terms or labels):
+    concepts, score, exposure = signals(title, locations)
+    if not (
+        technical
+        or brands
+        or weak
+        or mentioned
+        or policy_terms
+        or labels
+        or score
+        or exposure
+    ):
         return None
     context = hits(business, title)
     senses = {
@@ -79,7 +90,11 @@ def route(title, organizations, themes):
     technical = [term for term in technical if senses[term] != "other"]
     brands = [term for term in brands if senses[term] in {"unlisted", "industry"}]
     weak = [term for term in weak if senses[term] != "other"]
-    if (
+    if exposure:
+        tier, reason = "review", "地點與營運風險相符，待查證廠區影響"
+    elif score and not (technical or (brands and context)):
+        tier, reason = "review", "跨語言產業概念相符"
+    elif (
         rejected
         and not (technical or brands or weak or policy_terms or labels)
         and all(senses[term] == "other" for term in mentioned)
@@ -99,6 +114,9 @@ def route(title, organizations, themes):
         )
     return dict(
         tier=tier,
+        semantic_concepts=concepts,
+        semantic_score=score,
+        potential_exposure=exposure,
         glossary={
             term: status for term, status in senses.items() if status != "unlisted"
         },

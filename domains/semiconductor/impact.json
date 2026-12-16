@@ -1,0 +1,20 @@
+{
+  "facilities": [
+    {"name": "JASM 熊本廠", "operator": "JASM（TSMC 子公司）", "places": ["Kumamoto", "Kikuyo", "熊本", "菊陽", "구마모토"], "source": "https://pr.tsmc.com/english/news/3113"}
+  ],
+  "hazards": {
+    "earthquake": ["earthquake", "地震", "지진"],
+    "power": ["power outage", "blackout", "停電", "정전"],
+    "water": ["water shortage", "water restrictions", "缺水", "限水", "水不足", "용수 부족"],
+    "flood": ["flood", "flooding", "洪水", "淹水", "침수"]
+  },
+  "concepts": {
+    "memory": ["stacked memory", "記憶體堆疊", "積層メモリ", "적층 메모리"],
+    "accelerator": ["accelerator", "加速器", "アクセラレーター", "가속기"],
+    "fabrication": ["silicon production", "矽晶生產", "シリコン生産", "실리콘 생산"],
+    "packaging": ["die integration", "裸晶整合", "ダイ集積", "다이 집적"],
+    "production": ["volume production", "mass production", "量產", "量産", "양산"],
+    "shortage": ["tight supply", "供應吃緊", "供給逼迫", "공급 부족"],
+    "expansion": ["capacity expansion", "擴產", "増産", "증설"]
+  }
+}

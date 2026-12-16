@@ -1,0 +1,18 @@
+[
+  {"title":"熊本發生地震", "label":"review","category":"exposure"},
+  {"title":"Power outage reported in Kikuyo", "label":"review","category":"exposure"},
+  {"title":"구마모토 정전", "label":"review","category":"exposure"},
+  {"title":"熊本で地震", "label":"review","category":"exposure"},
+  {"title":"Tokyo earthquake update", "label":"none","category":"geographic control"},
+  {"title":"Kumamoto hosts a music festival", "label":"none","category":"geographic control"},
+  {"title":"Silicon production moves into volume production", "label":"review","category":"semantic"},
+  {"title":"積層メモリの供給逼迫", "label":"review","category":"semantic"},
+  {"title":"적층 메모리 공급 부족", "label":"review","category":"semantic"},
+  {"title":"記憶體堆疊供應吃緊", "label":"review","category":"semantic"},
+  {"title":"Accelerator repair services open", "label":"none","category":"semantic control"},
+  {"title":"Memorial UMC church opens", "label":"noise","category":"ambiguous"},
+  {"title":"UMC expands wafer capacity", "label":"direct","category":"ambiguous"},
+  {"title":"NVIDIA expands AI chip shipments", "label":"direct","category":"direct"},
+  {"title":"Middle East summit", "organizations":"Nvidia,42", "label":"review","category":"incidental mention"},
+  {"title":"Cut in capacity affects a shopping mall", "label":"none","category":"unrelated"}
+]

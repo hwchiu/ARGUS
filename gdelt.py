@@ -56,7 +56,10 @@ def parse(stream, url):
                 if not headline:
                     skipped += 1
                     continue
-                decision = route(headline, orgs, fields[7].decode(errors="replace"))
+                locations = fields[9].decode(errors="replace")
+                decision = route(
+                    headline, orgs, fields[7].decode(errors="replace"), locations
+                )
                 if not decision:
                     continue
                 lang = LANG.search(fields[25].decode(errors="replace"))

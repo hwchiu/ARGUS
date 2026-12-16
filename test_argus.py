@@ -365,3 +365,32 @@ class FilteringRulesTests(unittest.TestCase):
             path.write_text(json.dumps(rules))
             with self.assertRaisesRegex(ValueError, "technology_terms"):
                 load_rules(path)
+
+
+class IntelligenceEvaluationTests(unittest.TestCase):
+    def test_labeled_regression_cases(self):
+        from evaluate_relevance import evaluate
+
+        result = evaluate()
+        self.assertEqual(result["passed"], result["total"], result["cases"])
+
+    def test_advisory_review_and_invalid_quote(self):
+        import editorial_review
+        import httpx
+        from unittest.mock import patch
+
+        a = {"title": "Potential issue", "relevance": {"tier": "review"}}
+        b = {"title": "Different issue", "relevance": {"tier": "review"}}
+        content = json.dumps({"decision": "related", "quote": "Potential"})
+        transport = httpx.MockTransport(
+            lambda req: httpx.Response(
+                200, json={"choices": [{"message": {"content": content}}]}
+            )
+        )
+        client = httpx.Client(transport=transport)
+        with patch.dict(os.environ, ARGUS_REVIEW_URL="https://example.test/review"):
+            with patch("editorial_review.httpx.Client", return_value=client):
+                editorial_review.review_articles([a, b])
+        self.assertEqual(a["editorial_review"]["status"], "advisory")
+        self.assertEqual(b["editorial_review"]["status"], "service_error")
+        self.assertEqual(a["relevance"]["tier"], "review")
