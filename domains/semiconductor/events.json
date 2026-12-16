@@ -1,0 +1,16 @@
+{
+"政策與管制":["出口管制","禁令","關稅","補貼","export control","restriction","tariff","subsidy","sanction","輸出規制","수출 규제"],
+"營運風險":["地震","停電","停工","缺水","火災","earthquake","outage","shutdown","disruption","drought"],
+"財務":["營收","財報","毛利","獲利","revenue","earnings","guidance","margin","profit"],
+"投資":["擴產","建廠","資本支出","投資","capex","investment","expansion","new fab"],
+"製造":["良率","產能","量產","yield","capacity","production","delay"],
+"技術":["奈米","封裝","CoWoS","HBM","EUV","GAA","packaging","nanometer"],
+"產品":["發表","推出","上市","launch","unveil","roadmap","qualification"],
+"供應鏈":["訂單","供應鏈","庫存","缺貨","order","inventory","shortage","supply"],
+"市場":["漲價","需求","市占","price","demand","forecast","market share"],
+"合作":["合作","授權","聯盟","partnership","joint venture","licensing","collaboration"],
+"企業策略":["收購","併購","重組","裁員","acquisition","merger","layoff","restructuring"],
+"地緣政治":["貿易戰","衝突","報復","trade war","retaliation","geopolitics"],
+"法律":["訴訟","專利","壟斷","lawsuit","patent","antitrust","litigation"],
+"研發":["研發","論文","突破","標準","breakthrough","research","standard"]
+}

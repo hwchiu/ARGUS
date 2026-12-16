@@ -1,0 +1,12 @@
+EDA-IP|Synopsys/新思|Cadence/益華|Arm Holdings/安謀|Siemens EDA|Rambus|CEVA|Andes Technology/晶心科|Alchip/世芯|Global Unichip/創意電子
+Equipment|ASML/艾司摩爾|Applied Materials/應用材料|Lam Research/科林研發|KLA|Tokyo Electron/東京威力科創|Advantest/愛德萬|Teradyne|ASM International|BESI|SCREEN Holdings|Disco Corporation|Hitachi High-Tech|Onto Innovation|Lasertec
+Materials|SUMCO|Shin-Etsu/信越化學|GlobalWafers/環球晶|Siltronic|Entegris|JSR Corporation|Tokyo Ohka Kogyo|DuPont|Air Liquide|Linde|Fujifilm|Merck KGaA
+Fabless|NVIDIA/輝達/英偉達/エヌビディア/엔비디아|AMD/超微|Qualcomm/高通|MediaTek/聯發科|Broadcom/博通|Marvell/邁威爾|Realtek/瑞昱|Novatek/聯詠|Monolithic Power Systems|Cirrus Logic|Ambarella|Lattice Semiconductor|Himax/奇景|Silicon Motion/慧榮|HiSilicon/海思|Astera Labs|Credo Technology
+Foundry-IDM|TSMC/台積電/台積公司/台积电/Taiwan Semiconductor Manufacturing|Samsung Electronics/三星電子/삼성전자|Intel/英特爾|UMC/聯電|GlobalFoundries/格芯|SMIC/中芯國際|Tower Semiconductor|Vanguard International Semiconductor/世界先進|PSMC/力積電|Rapidus|Texas Instruments/德州儀器|Infineon/英飛凌|STMicroelectronics/意法半導體|Renesas/瑞薩|NXP/恩智浦|onsemi/安森美|Analog Devices|Microchip Technology|ROHM|Wolfspeed
+Memory|SK hynix/SK海力士/SK하이닉스|Micron/美光|Kioxia/鎧俠|Nanya Technology/南亞科|Winbond/華邦電|Macronix/旺宏|YMTC/長江存儲|CXMT/長鑫存儲|SanDisk
+Packaging|ASE Technology/日月光|Amkor/艾克爾|JCET/長電科技|Powertech Technology/力成|ChipMOS/南茂|King Yuan Electronics/京元電|Tongfu Microelectronics/通富微電
+Substrate|Ibiden|Unimicron/欣興|Kinsus/景碩|Nan Ya PCB/南電|Shinko Electric Industries
+Cloud|Microsoft/微軟|Amazon/AWS|Google/Alphabet|Meta Platforms|Oracle|Alibaba Cloud/阿里雲|CoreWeave
+EndMarkets|Apple/蘋果公司|Tesla/特斯拉|Huawei/華為|Xiaomi/小米|Dell Technologies|Foxconn/鴻海|Quanta Computer/廣達|Supermicro/美超微
+Government|BIS|METI|經濟部|European Commission
+Infrastructure|台電|Taiwan Water Corporation
