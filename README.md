@@ -4,6 +4,96 @@ Semiconductor morning batch • experimental, single Linux host • Python 3.12
 
 Run once per Taiwan morning. The web process only reads reports and records review decisions. It never schedules searches. No hosted service, credentials or active schedule are included.
 
+## Daily batch operating model
+
+ARGUS tracks semiconductor suppliers, chipmakers, customers, infrastructure risks and government policy. Each morning it answers three questions: **What changed since the previous run? Which sources support it? Where could coverage still be incomplete?**
+
+[Quick start](#quick-start) · [Four acquisition channels](#four-acquisition-channels) · [Delivery roadmap](#delivery-roadmap) · [Acceptance tests](#acceptance-tests) · [Validation evidence](VALIDATION.md)
+
+### One scheduled run per morning
+
+The [cron example](daily.cron) starts at **07:00 Asia/Taipei**. Use one scheduler. The worker collects, reconciles, publishes one daily report and exits. There is no continuous polling, midday refresh or evening repair job. The reader can remain available between runs.
+
+1. **Freeze the cutoff** at the first start of the daily job. A restart of an interrupted job on the same day reuses that cutoff and completed checkpoints.
+2. **Plan each query independently.** Its primary interval is `[last successful query cutoff, current cutoff)`. A new query uses the previous published run's cutoff. With no history, the initial primary window is 24 hours.
+3. **Look back an additional 72 hours** for delayed indexing. Compare overlapping evidence with stored events. Keep new facts and corrections without counting identical articles again. On day one, older evidence does not establish that a previous run missed it.
+4. **Repair gaps within the batch.** Record errors, truncation and insufficient history in the ledger. Alternate searches may recover evidence while the original gap remains open.
+5. **Commit publication and query progress together.** Advance successful queries to the frozen cutoff. Keep incomplete queries at their earlier start. Published days remain immutable, including Partial and Failed reports. Later discoveries appear in a subsequent report.
+
+| Example in Taiwan time | Next action |
+|---|---|
+| Monday starts at 07:00 and Tuesday starts at 08:30 | A successful query covers Monday 07:00 through Tuesday 08:30, excluding the upper bound, plus overlap. |
+| A release appears Tuesday at 08:35 during processing | Wednesday's primary window includes it. Job completion time never determines the next start. |
+| One feed fails Tuesday | On Wednesday that feed resumes from Monday 07:00. Successful peers resume from Tuesday 08:30. |
+| An article is indexed two days late | The overlapping query can recover it if the provider still exposes the article. |
+
+A successful empty query, an inaccessible source and an unverified claim have different meanings. Inspect the query ledger and evidence before interpreting a quiet day. Provider retention, indexing delays and result caps can leave gaps even after recovery.
+
+## Four acquisition channels
+
+| Channel | Daily responsibility | Evidence to retain |
+|---|---|---|
+| 1. Broad discovery | Find global and local-language stories beyond the company list. | Provider, market edition, query, time range and result limits |
+| 2. Source monitoring | Check registered feeds, company announcements and policy sources. | Source identity, retrieval outcome and history available |
+| 3. Entity monitoring | Search companies, aliases, technologies and related topics. | Entity group, terms, language and planned scope |
+| 4. Gap discovery | Revisit incomplete tasks with alternate searches under a fixed budget. | Original task, fallback result and unresolved reason |
+
+The current fourth channel uses bounded keyword fallback. Evaluate deeper research agents against that baseline before adding model calls or operational dependencies.
+
+```mermaid
+flowchart TD
+    A["Morning trigger"] --> B["Freeze cutoff and load query progress"]
+    B --> C["Broad discovery"]
+    B --> D["Source checks"]
+    B --> E["Entity searches"]
+    C --> F["Record results and inspect gaps"]
+    D --> F
+    E --> F
+    F -->|Eligible gaps| G["Bounded alternate searches"]
+    G --> H["Merge evidence and classify events"]
+    F -->|No further searches| H
+    H --> I["Publish report and commit query progress"]
+    I --> J["Exit worker"]
+```
+
+## Delivery roadmap
+
+This is the product plan. See [engineering validation](VALIDATION.md) for measured results and remaining work. The current implementation uses a single Linux host and SQLite. Airflow, Kubernetes, external research agents and graph integrations are optional deployment or evaluation choices.
+
+| Phase | Scope | Exit criterion |
+|---|---|---|
+| P0 · Benchmark | Replay 30 days, compare acquisition strategies and review provider access, licensing, cost and latency. | Independent event labels, per-channel gains and a reason for every known miss |
+| P1 · Domain knowledge | Version the [semiconductor domain](domains/semiconductor), ontology, company aliases, public bodies, technologies, products, policies, relationships and rules. | Validate references and ambiguity across 12 ecosystem groups and 14 event families. Distinguish trigger words from event subtypes. |
+| P2 · Acquisition | Implement shared source adapters, multilingual queries, time partitioning, retries and a coverage ledger. | Each query exposes its interval, result, gaps and recovery state. New supported feed URLs need configuration only. |
+| P3 · Event intelligence | Resolve entities, group multilingual evidence and preserve claims, corrections, conflicts and indirect impact paths. | Repeated stories merge without losing new facts. Inferred exposure remains distinct from confirmed impact. |
+| P4 · Agent and report | Bound time and model use, validate evidence, publish and exit. | Seven unattended morning runs with a report or explicit failure record each day |
+| P5 · Workspace | Deliver the daily brief, event search, sources, review, history, operations and coverage matrix. | Desktop and mobile users can trace a claim to evidence and identify incomplete coverage. |
+| P6 · Operations | Test backups, recovery, deployment, access controls, costs and resource release. | Fourteen consecutive daily runs on the target host, documented recovery drill and operating guide |
+
+### Daily report and workspace contract
+
+- **Brief and event index.** Show the collection interval, run duration, headline changes and a searchable list of all in-scope events. Ranking affects the brief only. Distinguish new events, updates, recovered items and corrections.
+- **Event detail.** Preserve original language, source link, publication time, translated headline status, related entities and evidence history. Display Traditional Chinese and English directly. Translate other languages to English and flag pending translations.
+- **Coverage matrix.** Compare planned and executed checks by domain, market, source and entity. Show missing intervals, failed queries, recovered evidence and unresolved gaps separately. A scheduled sample of a market cannot establish full market coverage.
+- **Reader acceptance.** Find the top three changes in 30 seconds, reach evidence in two actions and filter a company's last seven days in 15 seconds. Test empty, partial, failed and stale reports on desktop and mobile.
+
+## Acceptance tests
+
+Use a 30-day replay with at least 300 independently labeled events spanning 100 companies. Reserve the final seven days for evaluation. Respect when each item became available. Historical queries cannot fully reproduce past search rankings, so also observe live morning runs.
+
+Compare **A** broad discovery, **B** adding source checks, **C** adding entity searches, **D** adding gap discovery and **E** adding final coverage reconciliation. Hold dates and labels constant, compare equal budgets and report unique events gained, misses, false positives, duration and cost by market and language.
+
+| Cases | Required checks |
+|---|---|
+| B01–B05 · Discovery | Historical replay, single-source events, policy-only announcements, cross-language duplicates and indirect impacts |
+| B06–B10 · Evidence | Source failures, late arrivals, duplicates with new facts, conflicting reports and emerging companies |
+| B11–B14 · Window continuity | Delayed start, skipped day, partial source failure and publication during execution. Test an item exactly at the cutoff. |
+| B15–B18 · Recovery | Late indexing, idempotent rerun, checkpoint restart and worker exit with resources released |
+
+**Proposed targets, pending validation.** On the independent holdout, report critical event recall of 100%, overall recall of at least 98% and precision of at least 95% as goals alongside actual counts and misses. Require evidence for every factual claim and disclose every known gap. Measure runtime against a 75-minute budget at 5,000 candidate articles and 100 companies. The existing timeout is a safeguard, not a performance measurement.
+
+Query completion measures execution. Event recall measures how many independently labeled events were found. Neither establishes exhaustive coverage of the open web.
+
 ## Quick start
 
 ```sh
