@@ -1,0 +1,383 @@
+{
+  "events": {
+    "ADATA-investment": {
+      "source": [
+        "abcf9c7d0472b68720dfc3b566b0d0a1a3acf68c4942c28c9e37a26e9ab4b331"
+      ]
+    },
+    "TW-export-exemption": {
+      "source": [
+        "029c50c59bbccb367b62744ae658114f6262d1e9d4305cf4b6fcea2a13cea8ff"
+      ],
+      "broad": [
+        "029c50c59bbccb367b62744ae658114f6262d1e9d4305cf4b6fcea2a13cea8ff"
+      ]
+    },
+    "Foxconn-theft": {
+      "source": [
+        "9da0fb1508fdd7b689bd356592a4a9d84f7a163121116a423a8847aa23c39a6c"
+      ],
+      "broad": [
+        "2ae4f822f70ccc2432b8457990cc36811df80996b2970b0e6cb71f35e5a25718"
+      ],
+      "entity": [
+        "f93d79f82cecdc8e751549dc131fbdfbe256c1473b8fbf9dc10993e6cfe55c6d"
+      ],
+      "gap": [
+        "2ae4f822f70ccc2432b8457990cc36811df80996b2970b0e6cb71f35e5a25718"
+      ]
+    },
+    "chuck-investment": {
+      "source": [
+        "7c0adc8abdc8d2068d1f4f73706ef99ae61d12f393c66863dd7dfa08b66a5d28"
+      ],
+      "broad": [
+        "fae436298a765081a8ba3e920aef6822d791df34cbb3ce7b379e5f5af6251ac1"
+      ]
+    },
+    "WeChat-resale": {
+      "source": [
+        "cc50595f2124536c506041e4f527d9087bd19def69c7fccadd18247140b7eccb"
+      ]
+    },
+    "ByteDance-demand": {
+      "source": [
+        "cc62c2cc99987febb20b5f9d8636c9bbf55268b8a493913a7276f7c6091f3df1"
+      ]
+    },
+    "optical-supply": {
+      "source": [
+        "ea081e503fa0430d85219e27b545e9f2c2745d6d327d54b6ce7e06b15fed40d5"
+      ]
+    },
+    "TSMC-Texas": {
+      "source": [
+        "867fa80cd0d24aafeb7dbb360fb43c5a667d7872b80a01afbc9be1fa5dc98f07",
+        "d5734ac02d0695c294f3da345cba2c1465baa6951a03527969e2b676ab1f4772"
+      ],
+      "broad": [
+        "f9ab26c34d9474dbe6ce9f453b2c267ae014788f5d309de28bec0bd95bae81de"
+      ],
+      "gap": [
+        "6bda66b34daac711eb3d603ba800c28a21adb2d884b8d00924807ed0c9395677"
+      ]
+    },
+    "phone-production": {
+      "source": [
+        "b8f75276fcb3bb27753a7f4b27d953bb83a6a13f979d20b86474dfd38fc92719"
+      ]
+    },
+    "China-compute": {
+      "source": [
+        "7c53911c02c967178a8b3c69cc28204ca391b164b242c65b2ad4bbc634b38ca5"
+      ]
+    },
+    "Lutnick-hearing": {
+      "source": [
+        "f8c5794595675c3a747b4c9d33c292839ccaa22b84fcc23415b2a2a9735d7e19"
+      ],
+      "broad": [
+        "c442726550b46c10e3b2651c81b19324a725254d46076a5fe2b6e09c5a11a6fb"
+      ]
+    },
+    "Micron-NY": {
+      "source": [
+        "0d759d33732878b9e71153e0bbd67dd51afe9d93b3567e01c2b0f9e65d99b667"
+      ],
+      "broad": [
+        "2de759bbeb573ebbbd257c73285c419e466bc115f879c341ac7bd2c04dd79e58"
+      ],
+      "gap": [
+        "6ec8b51525424f3bec4032a957773a6aa30df18518857e2e0a593cf08623f314"
+      ]
+    },
+    "yieldWerx": {
+      "source": [
+        "82207ff491c680d7361165fece281fa8b561299bf1192f7fe8421483070bbbfd"
+      ]
+    },
+    "NoMIS-SiC": {
+      "source": [
+        "86f0704239ce18ca99e45e5b123ecbb9bd95f568f72daf318d76e89ccbea93d7"
+      ]
+    },
+    "ST-InP": {
+      "source": [
+        "c82734c45d5327838b6738d31c2312dabd3bdc2b981476b76ad6e93c07df7db3"
+      ]
+    }
+  },
+  "comparison": [
+    [
+      "fr-FR",
+      52,
+      51,
+      51,
+      14,
+      0
+    ],
+    [
+      "it-IT",
+      27,
+      21,
+      25,
+      19,
+      2
+    ],
+    [
+      "ja-JP",
+      19,
+      18,
+      16,
+      15,
+      3
+    ],
+    [
+      "ko-KR",
+      0,
+      20,
+      0,
+      20,
+      0
+    ],
+    [
+      "nl-NL",
+      1,
+      14,
+      1,
+      14,
+      0
+    ],
+    [
+      "de-DE",
+      21,
+      32,
+      19,
+      30,
+      2
+    ]
+  ],
+  "gap": {
+    "probes": 8,
+    "errors": 0,
+    "capped": 2,
+    "raw": 412,
+    "in_window": 213,
+    "distinct_urls": 159,
+    "distinct_titles": 152,
+    "nonempty": 8,
+    "seconds": 29.07
+  },
+  "windows": [
+    {
+      "start": 1797462000,
+      "count": 0,
+      "issues": [
+        "HTTPStatusError"
+      ]
+    },
+    {
+      "start": 1797375600,
+      "count": 46,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1797289200,
+      "count": 47,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1797202800,
+      "count": 63,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1797116400,
+      "count": 24,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1797030000,
+      "count": 19,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796943600,
+      "count": 50,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796857200,
+      "count": 42,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796770800,
+      "count": 58,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796684400,
+      "count": 50,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796598000,
+      "count": 41,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796511600,
+      "count": 18,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796425200,
+      "count": 17,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796338800,
+      "count": 62,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796252400,
+      "count": 49,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796166000,
+      "count": 37,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1796079600,
+      "count": 57,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795993200,
+      "count": 48,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795906800,
+      "count": 21,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795820400,
+      "count": 15,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795734000,
+      "count": 24,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795647600,
+      "count": 21,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795561200,
+      "count": 38,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795474800,
+      "count": 47,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795388400,
+      "count": 47,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795302000,
+      "count": 1,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795215600,
+      "count": 7,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795129200,
+      "count": 67,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1795042800,
+      "count": 27,
+      "issues": [
+        "result cap"
+      ]
+    },
+    {
+      "start": 1794956400,
+      "count": 33,
+      "issues": [
+        "result cap"
+      ]
+    }
+  ]
+}

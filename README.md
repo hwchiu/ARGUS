@@ -31,6 +31,8 @@ A successful empty query, an inaccessible source and an unverified claim have di
 
 ## Four acquisition channels
 
+[現行架構與資料流程](BROAD_DISCOVERY.md) · [Discovery Quality Benchmark](benchmarks/README.md)
+
 | Channel | Daily responsibility | Evidence to retain |
 |---|---|---|
 | 1. Broad discovery | Find global and local-language stories beyond the company list. | Provider, market edition, query, time range and result limits |

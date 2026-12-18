@@ -1,0 +1,1314 @@
+{
+  "capture_sha256": "94012314c30471098fb25318b4f2a1a12f45592626219a321f8fc9e46c42efd3",
+  "cutoff": 1797548400,
+  "groups": {
+    "broad": {
+      "probes": 24,
+      "errors": 0,
+      "capped": 11,
+      "raw": 1449,
+      "in_window": 564,
+      "distinct_urls": 386,
+      "distinct_titles": 373,
+      "nonempty": 20,
+      "seconds": 89.22
+    },
+    "entity": {
+      "probes": 14,
+      "errors": 2,
+      "capped": 4,
+      "raw": 667,
+      "in_window": 217,
+      "distinct_urls": 217,
+      "distinct_titles": 207,
+      "nonempty": 12,
+      "seconds": 48.44
+    },
+    "history": {
+      "probes": 30,
+      "errors": 1,
+      "capped": 29,
+      "raw": 2900,
+      "in_window": 1076,
+      "distinct_urls": 1076,
+      "distinct_titles": 1007,
+      "nonempty": 29,
+      "seconds": 130.96
+    },
+    "source": {
+      "probes": 3,
+      "errors": 0,
+      "capped": 0,
+      "raw": 158,
+      "in_window": 17,
+      "distinct_urls": 17,
+      "distinct_titles": 17,
+      "nonempty": 3,
+      "seconds": 15.41
+    }
+  },
+  "model": {
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "status": "ready",
+    "evaluated": 111,
+    "matches": 39
+  },
+  "metrics": {
+    "all": {
+      "n": 111,
+      "excluded": 13,
+      "direct": {
+        "tp": 40,
+        "fp": 30,
+        "fn": 15,
+        "tn": 13,
+        "precision": 0.5714,
+        "recall": 0.7273
+      },
+      "vector": {
+        "tp": 20,
+        "fp": 13,
+        "fn": 35,
+        "tn": 30,
+        "precision": 0.6061,
+        "recall": 0.3636
+      },
+      "union": {
+        "tp": 44,
+        "fp": 31,
+        "fn": 11,
+        "tn": 12,
+        "precision": 0.5867,
+        "recall": 0.8
+      }
+    },
+    "markets": {
+      "de-DE": {
+        "n": 10,
+        "excluded": 1,
+        "direct": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 6,
+          "tn": 1,
+          "precision": 0.5,
+          "recall": 0.1429
+        },
+        "vector": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 4,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 0.4286
+        },
+        "union": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 4,
+          "tn": 1,
+          "precision": 0.75,
+          "recall": 0.4286
+        }
+      },
+      "en": {
+        "n": 10,
+        "excluded": 2,
+        "direct": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3,
+          "tn": 1,
+          "precision": 0.25,
+          "recall": 0.25
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "tn": 2,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "union": {
+          "tp": 1,
+          "fp": 3,
+          "fn": 3,
+          "tn": 1,
+          "precision": 0.25,
+          "recall": 0.25
+        }
+      },
+      "en-AU": {
+        "n": 10,
+        "excluded": 2,
+        "direct": {
+          "tp": 3,
+          "fp": 5,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.375,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 3,
+          "tn": 2,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "union": {
+          "tp": 3,
+          "fp": 5,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.375,
+          "recall": 1.0
+        }
+      },
+      "en-GB": {
+        "n": 10,
+        "excluded": 2,
+        "direct": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": null
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "tn": 4,
+          "precision": 0.0,
+          "recall": null
+        },
+        "union": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      },
+      "en-IN": {
+        "n": 10,
+        "excluded": 1,
+        "direct": {
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.6667,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "tn": 3,
+          "precision": null,
+          "recall": 0.0
+        },
+        "union": {
+          "tp": 6,
+          "fp": 3,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.6667,
+          "recall": 1.0
+        }
+      },
+      "en-SG": {
+        "n": 10,
+        "excluded": 0,
+        "direct": {
+          "tp": 5,
+          "fp": 5,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 3,
+          "tn": 4,
+          "precision": 0.6667,
+          "recall": 0.4
+        },
+        "union": {
+          "tp": 5,
+          "fp": 5,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0
+        }
+      },
+      "fr-FR": {
+        "n": 10,
+        "excluded": 0,
+        "direct": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 0.25
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 5,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "union": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 3,
+          "tn": 5,
+          "precision": 0.5,
+          "recall": 0.25
+        }
+      },
+      "it-IT": {
+        "n": 10,
+        "excluded": 2,
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 5,
+          "precision": null,
+          "recall": 0.0
+        },
+        "vector": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.6667
+        },
+        "union": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.6667
+        }
+      },
+      "ja": {
+        "n": 10,
+        "excluded": 0,
+        "direct": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 1,
+          "tn": 1,
+          "precision": 0.875,
+          "recall": 0.875
+        },
+        "union": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "ja-JP": {
+        "n": 10,
+        "excluded": 2,
+        "direct": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.875,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 4,
+          "tn": 0,
+          "precision": 0.75,
+          "recall": 0.4286
+        },
+        "union": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.875,
+          "recall": 1.0
+        }
+      },
+      "nl-NL": {
+        "n": 1,
+        "excluded": 1,
+        "direct": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "vector": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "union": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "zh": {
+        "n": 10,
+        "excluded": 0,
+        "direct": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "vector": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 5,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 0.375
+        },
+        "union": {
+          "tp": 8,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "audit": [
+    {
+      "id": "119117cf0147fbf5427755f9eccac464bba74f21c0c4437ef05547291a393e98",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.6324
+    },
+    {
+      "id": "155daad4ba29ae87e7292b36a3ee97218b55c2a1113e94cbd5e98d1daa478b33",
+      "market": "de-DE",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3996
+    },
+    {
+      "id": "17111c7a1cecf2de11db639218c08a46e55bbcc565a06dd3a104d5980e988c8c",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3708
+    },
+    {
+      "id": "1ed6f938806920e8dfd1c0c48b85ff3ca53511ea7d1028f14dc796caf64a8902",
+      "market": "de-DE",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4118
+    },
+    {
+      "id": "3428ca2e69b89eac338df521aafe556c5103a8ea409d166e45ccb0724d489f8f",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.4325
+    },
+    {
+      "id": "467342a0a394af03ad9727f6ecf0d772d08bfa68dfae9abb0a3bd1706602831d",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5378
+    },
+    {
+      "id": "70bad17c379fc56c3731af4b04f46c21cf3b875c848db27d44dd2788ecd1666a",
+      "market": "de-DE",
+      "label": "?",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.4768
+    },
+    {
+      "id": "76a53e9f10996a757768a651ea5c737b0121a8b755cf1f6dbba5326dfb4f1afa",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.6503
+    },
+    {
+      "id": "81317593581e23fce0e1658b1a981662b764595db8bbab35c670c095bfcf647c",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.4139
+    },
+    {
+      "id": "91d635d7441b7d936023e19d8b124f14a4f1f8cb184cf7f2cd87851f3cf6cf73",
+      "market": "de-DE",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2837
+    },
+    {
+      "id": "007d33312c4b6e4661e522e05f32e39bcb72e95724a67b5d019bdec75b516ed7",
+      "market": "en",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3851
+    },
+    {
+      "id": "01ce4a0aacd80e7271c084066e3bf54c31d79e181c01f9507ae4814edc5f6564",
+      "market": "en",
+      "label": "?",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.1926
+    },
+    {
+      "id": "0435f3ee6b1b98aabb89c597eaf374ccd105ef2e6247cff4fe082b7f0e873406",
+      "market": "en",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4101
+    },
+    {
+      "id": "072ae8d3515941836876d2b09dfe70ba54a7860149684a7db371f7d1130f95d7",
+      "market": "en",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.4488
+    },
+    {
+      "id": "0a8c7dac165bd96ad2ff8e6c73b548cbc8ef19679948c65841447e5e6580b4d7",
+      "market": "en",
+      "label": "?",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3416
+    },
+    {
+      "id": "0b9d0f9ee3cc1e0565310628e487dc887595e7d8364c9a76dc1655a2217c1139",
+      "market": "en",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5617
+    },
+    {
+      "id": "0bd7129f2b9d712aa536060a93c6d3c3f60fb6a061e7b6dd01fb42ed7821bbab",
+      "market": "en",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2679
+    },
+    {
+      "id": "0d36253a45aaff93ba3099be1ab26812bcdeab796a91dc37c4f61fb1a13cbbb0",
+      "market": "en",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4711
+    },
+    {
+      "id": "0d492998df4d335031769785aa32bcc7358f7746e2d906100ae3403303345230",
+      "market": "en",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4399
+    },
+    {
+      "id": "0d7047fe06b17474493155dc3682856cc511c8650e7c807b1805aa0afc1bb197",
+      "market": "en",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.4107
+    },
+    {
+      "id": "04aba760928f7ede371f7e8066ab42eb7c69c22645a154206584f88cae83b4c8",
+      "market": "en-AU",
+      "label": "?",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.6772
+    },
+    {
+      "id": "0ad429189d08479348b4865edfb881ec2438369e2ac34b77593f183cb846ab2d",
+      "market": "en-AU",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5871
+    },
+    {
+      "id": "10480c81d3c59dba393c88ba3150c7a78600c8ee0fbd8992b4a9338d84433b2a",
+      "market": "en-AU",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4545
+    },
+    {
+      "id": "20855708cbef00e1cd3293a27394bed5220c45a25f98d8b562bacad4d0baa6fb",
+      "market": "en-AU",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3997
+    },
+    {
+      "id": "25f65f00f33f72cbea22d662b5bce874972c6d868ca88bbd39450c2a5809ca83",
+      "market": "en-AU",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4714
+    },
+    {
+      "id": "2de759bbeb573ebbbd257c73285c419e466bc115f879c341ac7bd2c04dd79e58",
+      "market": "en-AU",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4269
+    },
+    {
+      "id": "334ca5caaaa0a414433b0976ffc3fbe4f745964a912810ce8bd87d1b02eaf63c",
+      "market": "en-AU",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3687
+    },
+    {
+      "id": "3648b6bddb8f33b4c6b5d3badac871932aa4e920c884bdaf79c4059264efe80e",
+      "market": "en-AU",
+      "label": "?",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5748
+    },
+    {
+      "id": "3bea71731a328ca5bbc0cb358d85b00c6f380560aaa79881df574498a6a4573c",
+      "market": "en-AU",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4379
+    },
+    {
+      "id": "489ad71a473e1bcea60d4e33fa3f273a695100a4fb1bff9e6cbac23e78b1fe5a",
+      "market": "en-AU",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3859
+    },
+    {
+      "id": "226d0caa281b76b32447a01de4901d30d824ec2245462eecaea6dbb1e9a60e33",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.532
+    },
+    {
+      "id": "3182bc37a52743086377b0c9a5323d47139cae9235e0af3725c21ffbf351374e",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3727
+    },
+    {
+      "id": "3619b6fcc98e9f9416815d8f2955f2951fe6c8d4ff2885c7eaf30f521f24a353",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4014
+    },
+    {
+      "id": "4750ccfde3e62f959ef76acb6650afad2f7b89ee96f343768e6c5a3c20d8552d",
+      "market": "en-GB",
+      "label": "?",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5695
+    },
+    {
+      "id": "486d4021adbd3fe3b84c28b22acd52101ae2f4376f03871197641b0a53a7243e",
+      "market": "en-GB",
+      "label": "?",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2441
+    },
+    {
+      "id": "4a1455e75345355b78bbd201876433989cda6d3f414b789d279395a9c3faab38",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4408
+    },
+    {
+      "id": "4bc35e09eebed1e85b69488303d8daf09df5c1ace18c2eba30c5229f690cd6aa",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3841
+    },
+    {
+      "id": "4be0b19f5bd221915b9e344fb2d7445ddaf3efc18d458f0c6a260ca0eaef570e",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.6221
+    },
+    {
+      "id": "4e60e9a21210d209a9096d7d36decdf051e02ffe1ab729a354f8dfde8f3478e0",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4904
+    },
+    {
+      "id": "560c59824d1d492d69c0b9607e2e5e271186fe5bc9b2422ac9382ec8c972ebc8",
+      "market": "en-GB",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.623
+    },
+    {
+      "id": "081bf1fa25d74ec4b515b815dcb9ac36168d57fe19dbfc710f43e8e8d71ae006",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2693
+    },
+    {
+      "id": "344a4734d7068796d2a73c838641c4c713ae9b59c1a16436bb41208a8df24d21",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3451
+    },
+    {
+      "id": "35aa9fd15ed7cebbb4f276d75029efdeaf9ba4d131e84eba2ca553325d314374",
+      "market": "en-IN",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3218
+    },
+    {
+      "id": "484ca903547839bd82c023c4f6a8376791acebe9c0d8d80f3c1d5eaabbcdbfc7",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4182
+    },
+    {
+      "id": "58b6c70985b582f6835b0ed75acd71cfa0ef3c8434f58bddf41655a3d44b91a9",
+      "market": "en-IN",
+      "label": "?",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2604
+    },
+    {
+      "id": "5eb9680f0719f2d1dfd38c5f730a0b8e4e2d4fa5c990d89a779e02b8ce219fb6",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3734
+    },
+    {
+      "id": "6003461655e97870d18fb180232f138fb5fa2627df2d96633ff6bf3da30617d9",
+      "market": "en-IN",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2615
+    },
+    {
+      "id": "6b03d49e7724dad9ed2fbe0fbe4efe4a8a0d849cd6185f7c7c19bcff0010d549",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3766
+    },
+    {
+      "id": "6e1ee98772fd6437429e9661a224d818c9b7007ba17ed77f5ac9467d0a2195d4",
+      "market": "en-IN",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4102
+    },
+    {
+      "id": "7071dbf37b69fbb0e944396b486f96975665010eb9c36e804fedf37d2ce24dd5",
+      "market": "en-IN",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4029
+    },
+    {
+      "id": "43fe1e48c0529b85228b927e0ac61729403537b310c0c6c0c0aa8290dee28b36",
+      "market": "en-SG",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.392
+    },
+    {
+      "id": "4b79a5a77321932017dd086dcadbf9d21478f4bfb3d8d2c7b70c562e7cb10255",
+      "market": "en-SG",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2391
+    },
+    {
+      "id": "4dba0bdf1bc47f9fb71b2022336456b486756276bc687cf41dfb37270e20fdc4",
+      "market": "en-SG",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.6875
+    },
+    {
+      "id": "546745c670c123edb54e969e08c1bb78a175378ee7bf2b5b3930102f55e0ff19",
+      "market": "en-SG",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4187
+    },
+    {
+      "id": "5c5ec75945f71668f87794ab1845321fc7f76f9d7387e144aa12208cc92b15c1",
+      "market": "en-SG",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3231
+    },
+    {
+      "id": "5cc1d6e9463077b4e0901ce914fd2f74175430e30164c685cc534edbafae8de5",
+      "market": "en-SG",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2979
+    },
+    {
+      "id": "65a54f82739533411ab93ed6c12aa9752ea4b3a250d648be20e663df990c8f2c",
+      "market": "en-SG",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3597
+    },
+    {
+      "id": "669bf150b509a082c16c4bb08c61a53e3ec5926af716fbfec6c6d2660262e769",
+      "market": "en-SG",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5204
+    },
+    {
+      "id": "674a09ca44daf9c3c493f42936468f282ecfe59b462b890e710585bdaef4fca9",
+      "market": "en-SG",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4453
+    },
+    {
+      "id": "717663eff19747c6f6592ecc707a9194f7b3b264aec415bd0aa4dd634faa60b3",
+      "market": "en-SG",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5517
+    },
+    {
+      "id": "075402d15b49bbeab0123753187a9a82a478caf995aefd34a8824be45e35e03f",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.4837
+    },
+    {
+      "id": "0d5fba82949cc5003de7db3198d6609a0fbda64e929305b1573b8d7921fe38db",
+      "market": "fr-FR",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2216
+    },
+    {
+      "id": "112ffc2965eb6d64666e88866d9867255aef9dde14b35c6a2c452dca66435cc7",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3834
+    },
+    {
+      "id": "13cbdcb92df1b1c8ad60d3dbb5ef53fd4c9370b55cdad52b728ba615cd56797b",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3841
+    },
+    {
+      "id": "1ebb996dd3db95ca8f278d2ecb7e9540fd8e76943517a7c31cd8d97e439f6017",
+      "market": "fr-FR",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4425
+    },
+    {
+      "id": "2284f854256227ef9c80c44ea856e87c081946ab31d510dd021b23e89cde75c5",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.1994
+    },
+    {
+      "id": "34cca1440514564db2ff5d79cdde13a1a95ec1395a9baeecd776a99379aa2e1e",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.393
+    },
+    {
+      "id": "3a25adaedf067b51df8d879bf8a569eb15f4fc8acb38fa04c4671d6f758ee1ca",
+      "market": "fr-FR",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2959
+    },
+    {
+      "id": "46cef9d5956f9fda82ed9e6692bb1710af8129b087d8be8ff9564a0c5aec8bc4",
+      "market": "fr-FR",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3266
+    },
+    {
+      "id": "4e7a9a92a8c52109416405983a64423a80fd800f39132487e62a64db6ef85c23",
+      "market": "fr-FR",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2341
+    },
+    {
+      "id": "029f48f4c7e86ff313041d030fce960cfb8c117c90f4b13c31ba17d46b0748a7",
+      "market": "it-IT",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3219
+    },
+    {
+      "id": "05b2869b1af26a04c414de31548d01bbf50a1ba02bc2ee5abca36e22810e6ad8",
+      "market": "it-IT",
+      "label": "+",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.5201
+    },
+    {
+      "id": "09ad912fde2a63e1f9dd1ec5fb756730e3f8c178e88cdf8da97954677966a7c5",
+      "market": "it-IT",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3019
+    },
+    {
+      "id": "09c275b628150ca53fb8d3733e5fffe87e6353a044bc0ad1ff68845305942e91",
+      "market": "it-IT",
+      "label": "+",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.3594
+    },
+    {
+      "id": "19b96766f416ca1f94385699fab8d916e60749701f97351c254f884c71e972b2",
+      "market": "it-IT",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.1876
+    },
+    {
+      "id": "1f6fc589344a7e4719bdf951fbaa68ca176b24ec9984a64c42460de2176daab2",
+      "market": "it-IT",
+      "label": "?",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.5063
+    },
+    {
+      "id": "341df048ba0e209bcac1361a48d0929baa8c2d306ed65df97b9fc04c8ad6aaa5",
+      "market": "it-IT",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.417
+    },
+    {
+      "id": "454b0954074e199d4acbe6e85f1b74afe6b0bd8cec1ff317bcc96e2c44de9e57",
+      "market": "it-IT",
+      "label": "-",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.4317
+    },
+    {
+      "id": "4a95178203e7832797b90b6a32f2fe5a029ff1f129344b3243276e172e0a06eb",
+      "market": "it-IT",
+      "label": "+",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.5702
+    },
+    {
+      "id": "5a40883f441bb795273dff2f1cc1a627e4ac69551457110015365a1defd5d1b8",
+      "market": "it-IT",
+      "label": "?",
+      "tier": "review",
+      "vector": true,
+      "similarity": 0.5764
+    },
+    {
+      "id": "0912f7347d2de7db536bc9f628856e1e7ffc296eeccb1e0a5169d47572389193",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2058
+    },
+    {
+      "id": "0eede86bca9732f26255896d24e43dd9700b3cd0d5ea6a70e962b0c62612ff93",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4808
+    },
+    {
+      "id": "18fd8655be34aaa721898baf3365edecc6977260bf904c3ce506a69d8f0123c3",
+      "market": "ja",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4934
+    },
+    {
+      "id": "22a855f758991f95c665bf063b4b85b9c6ecd35f7e3b18fa9446c4b4dda8d110",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5908
+    },
+    {
+      "id": "240efdba0a6ce291bbe52c38c4a1b5a24e7a9a79eaf587e4e8f63f1f76b7adc1",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4693
+    },
+    {
+      "id": "2932f6928a35f113117f72c77ee24b22bcfcb74f9756c89326c9ebcdb9e13752",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4641
+    },
+    {
+      "id": "2ae4f822f70ccc2432b8457990cc36811df80996b2970b0e6cb71f35e5a25718",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4524
+    },
+    {
+      "id": "2e716e9b4ea33f26ddbdfc8fc580411751c01a33a1ed8c4df1718e0cc0c0c66b",
+      "market": "ja",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3805
+    },
+    {
+      "id": "384dd7c4daca30d625da275afbde99b6ac15c2e5356a7d1feb97565548144bf7",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.6353
+    },
+    {
+      "id": "3dab263f6e721cf96326064020807b9cb6e1683f43834bbc29e8ebbaa027e0ef",
+      "market": "ja",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4954
+    },
+    {
+      "id": "433503dd03383dc5e3959ce4d2b823b4fb35eaeefd33cb1d74156d184b417c56",
+      "market": "ja-JP",
+      "label": "-",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4731
+    },
+    {
+      "id": "54bd6a3755b3e7097bf95ef6ffff1aa81931196595184a8cfbe3ed03b5926c39",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.297
+    },
+    {
+      "id": "58d2bb0e7dd8fca1397cf4ffbfbedde2f09a93ce9355cf589f02905540fa9a69",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4351
+    },
+    {
+      "id": "713a52e394f74a71208f4a78170dffdb914b7422408702dee4d5c8439cc272d6",
+      "market": "ja-JP",
+      "label": "?",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2705
+    },
+    {
+      "id": "8470a8106d6a0ea89d6905446807ddbf313df4d10e3c4aea65e9cc1318a6969c",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.4416
+    },
+    {
+      "id": "8945fdbfdd51eca409359a8718a6ec0f3dcfa19b727d2daf3c6cb9d93c806de5",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4741
+    },
+    {
+      "id": "a92e14d7e7ac90ffccd8198ab16b8caf9a3f531f875887cfdfebffa80a9e40e1",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5764
+    },
+    {
+      "id": "ae7085e529f289f62aab54af95b02c956d06035458a56a0a7d9fab2603f81a0d",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4861
+    },
+    {
+      "id": "ba5569da8e50e41e3ce51b4793bf51c4a86e8354966ef5de4ec406cb27e9b79b",
+      "market": "ja-JP",
+      "label": "?",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3987
+    },
+    {
+      "id": "e12f37996261a84b1fcc0494b182d948f7569eeb354daf8202857805e5673120",
+      "market": "ja-JP",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3369
+    },
+    {
+      "id": "fb8498f237c71cf89b35bb2a67be2fe0f3864c0732061d92223d7e3d4a6ac69e",
+      "market": "nl-NL",
+      "label": "?",
+      "tier": "review",
+      "vector": false,
+      "similarity": 0.2767
+    },
+    {
+      "id": "029c50c59bbccb367b62744ae658114f6262d1e9d4305cf4b6fcea2a13cea8ff",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3913
+    },
+    {
+      "id": "074243076dd0a9414f29bbef4970cd4924a8fbf67e2d300212176bf1fa70f124",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2599
+    },
+    {
+      "id": "12db1423e900fb5819719d81a231db37b677bdf7dee76d8d4dad53bfe8ab830c",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.4614
+    },
+    {
+      "id": "173237805e61ba6b6139b0e7ddae540bbf1ebb09922ea9c01d1ff4bd94844462",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.6048
+    },
+    {
+      "id": "1afb2410fc9c6f51714c1c84d38fb4edfd106381ebd305c4a6cef947e656d3fe",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2704
+    },
+    {
+      "id": "1d1c88bccf9977c61e76c26412dca4a5ed9a4dc9944a86efd485d735068ef530",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3343
+    },
+    {
+      "id": "3e9846bc630e1e9033b5378c84e23ab2c7782c8b8479a5ac62665fb3bd08da1a",
+      "market": "zh",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.2207
+    },
+    {
+      "id": "48f7f11bbf1dd962158b4bffaec98687f5710f461ecbb059d7ae265b94161d12",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": true,
+      "similarity": 0.5897
+    },
+    {
+      "id": "4dfb7442c2dcff3d3e73934bb11eef7e867dcbee0a8fcf7413d5b220d0d4c670",
+      "market": "zh",
+      "label": "+",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3029
+    },
+    {
+      "id": "4febcb55a40e9f7674545fa0a619b0caf90d972170007c4e99fa169630dacaab",
+      "market": "zh",
+      "label": "-",
+      "tier": "direct",
+      "vector": false,
+      "similarity": 0.3472
+    }
+  ]
+}
